@@ -307,6 +307,41 @@
       return list;
     }
 
+    function getTaskTheme(taskName) {
+      const normalized = String(taskName || "").trim().toLowerCase();
+      if (normalized === "team meeting") {
+        return {
+          mode: "meeting",
+          cardClass: "border-rose-300 bg-rose-50/50",
+          badgeClass: "bg-rose-600 text-white",
+          badgeText: "● IN MEETING",
+          boxClass: "bg-white border-rose-200",
+          timerClass: "text-rose-700",
+          activeDisplayClass: "text-rose-700 bg-rose-50 border-rose-300"
+        };
+      }
+      if (normalized === "break") {
+        return {
+          mode: "break",
+          cardClass: "border-amber-300 bg-amber-50/60",
+          badgeClass: "bg-amber-500 text-slate-950",
+          badgeText: "● ON BREAK",
+          boxClass: "bg-white border-amber-200",
+          timerClass: "text-amber-600",
+          activeDisplayClass: "text-amber-700 bg-amber-50 border-amber-300"
+        };
+      }
+      return {
+        mode: "working",
+        cardClass: "border-emerald-300 bg-emerald-50/50",
+        badgeClass: "bg-emerald-600 text-white",
+        badgeText: "● WORKING",
+        boxClass: "bg-white border-emerald-200",
+        timerClass: "text-emerald-700",
+        activeDisplayClass: "text-emerald-700 bg-emerald-50 border-emerald-300"
+      };
+    }
+
     let state = {
       team: mergeDefaultTeam(JSON.parse(localStorage.getItem("er_team"))),
       currentUser: localStorage.getItem("er_current_user") || "",
@@ -404,15 +439,21 @@
       const startBtn = document.getElementById("startBtn");
       const endBtn = document.getElementById("endBtn");
 
+      display.classList.remove(
+        "text-emerald-700", "bg-emerald-50", "border-emerald-300",
+        "text-rose-700", "bg-rose-50", "border-rose-300",
+        "text-amber-700", "bg-amber-50", "border-amber-300"
+      );
+
       if (activeLog) {
+        const theme = getTaskTheme(activeLog.task);
         display.textContent = formatDuration(Date.now() - activeLog.startTs);
-        display.classList.add("text-emerald-700", "bg-emerald-50", "border-emerald-300");
+        theme.activeDisplayClass.split(" ").forEach(cls => display.classList.add(cls));
         startBtn.disabled = true;
         startBtn.classList.add("opacity-50", "cursor-not-allowed");
         endBtn.disabled = false;
       } else {
         display.textContent = "00:00:00";
-        display.classList.remove("text-emerald-700", "bg-emerald-50", "border-emerald-300");
         startBtn.disabled = false;
         startBtn.classList.remove("opacity-50", "cursor-not-allowed");
         endBtn.disabled = true;
@@ -505,23 +546,24 @@
         const active = state.logs.find(l => l.employee === member.name && l.status === "In Progress");
         const completed = state.logs.filter(l => l.employee === member.name && l.status === "Completed");
         const avgAht = completed.length ? (completed.reduce((s, x) => s + (x.ahtMins || 0), 0) / completed.length).toFixed(2) : "0.00";
+        const theme = active ? getTaskTheme(active.task) : null;
 
         return `
-          <div class="rounded-xl border ${active ? "border-emerald-300 bg-emerald-50/50" : "border-slate-200 bg-slate-50"} p-3.5 flex flex-col justify-between gap-2">
+          <div class="rounded-xl border ${active ? theme.cardClass : "border-slate-200 bg-slate-50"} p-3.5 flex flex-col justify-between gap-2">
             <div class="flex items-start justify-between gap-2">
               <div>
                 <div class="font-extrabold text-sm text-slate-900">${member.name}</div>
                 <div class="text-[11px] text-slate-500">${member.location}</div>
               </div>
-              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${active ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-600"}">
-                ${active ? "● WORKING" : "IDLE"}
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${active ? theme.badgeClass : "bg-slate-200 text-slate-600"}">
+                ${active ? theme.badgeText : "IDLE"}
               </span>
             </div>
             ${active ? `
-              <div class="bg-white rounded-lg p-2.5 border border-emerald-200">
+              <div class="rounded-lg p-2.5 border ${theme.boxClass}">
                 <div class="text-xs font-bold text-slate-800">${active.task}</div>
                 <div class="text-[11px] text-slate-500 truncate">${active.description}</div>
-                <div data-live-start="${active.startTs}" class="text-base font-extrabold tabular-nums text-emerald-700 mt-1">${formatDuration(Date.now() - active.startTs)}</div>
+                <div data-live-start="${active.startTs}" class="text-base font-extrabold tabular-nums ${theme.timerClass} mt-1">${formatDuration(Date.now() - active.startTs)}</div>
               </div>
             ` : `
               <div class="text-xs text-slate-400 italic py-2">No active timer running</div>
@@ -557,23 +599,32 @@
         return;
       }
 
-      tbody.innerHTML = rows.map(l => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-2 px-3 whitespace-nowrap">${l.date}</td>
-          <td class="py-2 px-3 font-bold text-slate-800 whitespace-nowrap">${l.employee}</td>
-          <td class="py-2 px-3 font-semibold text-purple-900">${l.task}</td>
-          <td class="py-2 px-3 text-slate-600">${l.description}</td>
-          <td class="py-2 px-3 tabular-nums whitespace-nowrap">${formatTime(l.startTs)}</td>
-          <td class="py-2 px-3 tabular-nums whitespace-nowrap">${l.endTs ? formatTime(l.endTs) : "-"}</td>
-          <td class="py-2 px-3 font-bold tabular-nums whitespace-nowrap">${l.totalTime || "-"}</td>
-          <td class="py-2 px-3 font-extrabold tabular-nums text-purple-700">${l.ahtMins !== null ? l.ahtMins : "-"}</td>
-          <td class="py-2 px-3">
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${l.status === "Completed" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">
-              ${l.status}
-            </span>
-          </td>
-        </tr>
-      `).join("");
+      tbody.innerHTML = rows.map(l => {
+        const theme = getTaskTheme(l.task);
+        let statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">${l.status}</span>`;
+        if (l.status === "In Progress") {
+          if (theme.mode === "meeting") {
+            statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">In Meeting</span>`;
+          } else if (theme.mode === "break") {
+            statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">On Break</span>`;
+          } else {
+            statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">In Progress</span>`;
+          }
+        }
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-3 whitespace-nowrap">${l.date}</td>
+            <td class="py-2 px-3 font-bold text-slate-800 whitespace-nowrap">${l.employee}</td>
+            <td class="py-2 px-3 font-semibold text-purple-900">${l.task}</td>
+            <td class="py-2 px-3 text-slate-600">${l.description}</td>
+            <td class="py-2 px-3 tabular-nums whitespace-nowrap">${formatTime(l.startTs)}</td>
+            <td class="py-2 px-3 tabular-nums whitespace-nowrap">${l.endTs ? formatTime(l.endTs) : "-"}</td>
+            <td class="py-2 px-3 font-bold tabular-nums whitespace-nowrap">${l.totalTime || "-"}</td>
+            <td class="py-2 px-3 font-extrabold tabular-nums text-purple-700">${l.ahtMins !== null ? l.ahtMins : "-"}</td>
+            <td class="py-2 px-3">${statusBadge}</td>
+          </tr>
+        `;
+      }).join("");
     }
 
     function renderChat() {
