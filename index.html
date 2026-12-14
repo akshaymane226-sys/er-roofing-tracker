@@ -98,11 +98,21 @@
             <select id="taskSelect" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600">
               <option value="Buildertrend Job Entry">Buildertrend Job Entry</option>
               <option value="CompanyCam Photo Upload">CompanyCam Photo Upload</option>
-              <option value="Customer Follow-Up Call/Email">Customer Follow-Up Call/Email</option>
+              <option value="CompanyCam Report">CompanyCam Report</option>
+              <option value="Roof Estimate - Retail">Roof Estimate - Retail</option>
+              <option value="Insurance Estimate">Insurance Estimate</option>
+              <option value="Insurance Estimate Review">Insurance Estimate Review</option>
               <option value="Roof Estimate & Supplement Review">Roof Estimate & Supplement Review</option>
-              <option value="Social Media & Website Update">Social Media & Website Update</option>
+              <option value="Drone Photo Review">Drone Photo Review</option>
+              <option value="Retail Invoice">Retail Invoice</option>
+              <option value="Insurance Invoice">Insurance Invoice</option>
+              <option value="Work Site">Work Site</option>
+              <option value="Customer Follow-Up Call/Email">Customer Follow-Up Call/Email</option>
               <option value="Insurance Claim Coordination">Insurance Claim Coordination</option>
               <option value="Material Order & Scheduling">Material Order & Scheduling</option>
+              <option value="Social Media & Website Update">Social Media & Website Update</option>
+              <option value="Team Meeting">Team Meeting</option>
+              <option value="Break">Break</option>
             </select>
           </div>
 
@@ -244,7 +254,7 @@
         <h2 class="text-xl font-extrabold text-slate-900">Select Your Team Profile</h2>
         <p class="text-xs text-slate-500 mt-1">Choose your name to start tracking or view live team progress.</p>
       </div>
-      <div id="profileCardsList" class="grid grid-cols-1 gap-2"></div>
+      <div id="profileCardsList" class="grid grid-cols-1 gap-2 max-h-[320px] overflow-y-auto"></div>
       <button onclick="addNewMemberPrompt()" class="w-full py-2.5 rounded-xl border border-dashed border-slate-300 text-xs font-bold text-slate-600 hover:bg-slate-50">
         + Add New Team Member
       </button>
@@ -282,11 +292,23 @@
       { name: "Janeth Carrillo", role: "Owner / Manager", location: "Atlanta, GA (EST)" },
       { name: "Mariana Plasencia", role: "Team Operations", location: "Atlanta, GA (EST)" },
       { name: "David Carrillo", role: "Field & Operations", location: "Atlanta, GA (EST)" },
-      { name: "Stephanie", role: "Social Media & Coordination", location: "Atlanta, GA (EST)" }
+      { name: "Stephanie", role: "Social Media & Coordination", location: "Atlanta, GA (EST)" },
+      { name: "Emilio Toledo", role: "Team Operations", location: "Atlanta, GA (EST)" },
+      { name: "Jae Sim", role: "Team Operations", location: "Atlanta, GA (EST)" }
     ];
 
+    function mergeDefaultTeam(savedTeam) {
+      const list = Array.isArray(savedTeam) && savedTeam.length ? [...savedTeam] : [...DEFAULT_TEAM];
+      DEFAULT_TEAM.forEach(def => {
+        if (!list.some(m => m.name.toLowerCase() === def.name.toLowerCase())) {
+          list.push(def);
+        }
+      });
+      return list;
+    }
+
     let state = {
-      team: JSON.parse(localStorage.getItem("er_team")) || DEFAULT_TEAM,
+      team: mergeDefaultTeam(JSON.parse(localStorage.getItem("er_team"))),
       currentUser: localStorage.getItem("er_current_user") || "",
       logs: JSON.parse(localStorage.getItem("er_logs")) || [],
       messages: JSON.parse(localStorage.getItem("er_chat")) || [
@@ -327,7 +349,7 @@
         const res = await fetch(base + "/trackerState.json");
         const data = await res.json();
         if (data) {
-          if (Array.isArray(data.team)) state.team = data.team;
+          if (Array.isArray(data.team)) state.team = mergeDefaultTeam(data.team);
           if (Array.isArray(data.logs)) state.logs = data.logs;
           if (Array.isArray(data.messages)) state.messages = data.messages;
           localStorage.setItem("er_team", JSON.stringify(state.team));
@@ -632,17 +654,17 @@
     }
 
     function openProfileModal() {
+      renderTeamSelectors();
       document.getElementById("profileModal").classList.remove("hidden");
     }
 
     function addNewMemberPrompt() {
-      const name = prompt("Enter new team member name:");
+      const name = prompt("Enter team member's full name:");
       if (!name || !name.trim()) return;
-      const location = prompt("Enter location / timezone (e.g., Atlanta, GA or Hyderabad):", "Atlanta, GA (EST)") || "Atlanta, GA (EST)";
-      state.team.push({ name: name.trim(), role: "Team Member", location: location.trim() });
-      state.currentUser = name.trim();
+      const role = prompt("Enter role (e.g., Field Operations / Admin):", "Team Operations") || "Team Operations";
+      const location = prompt("Enter location (e.g., Atlanta, GA (EST) or Hyderabad (IST)):", "Atlanta, GA (EST)") || "Atlanta, GA (EST)";
+      state.team.push({ name: name.trim(), role: role.trim(), location: location.trim() });
       saveLocal();
-      document.getElementById("profileModal").classList.add("hidden");
       renderAll();
     }
 
@@ -663,32 +685,40 @@
       localStorage.setItem("er_sheets_webhook", state.sheetsWebhook);
       closeSyncModal();
       updateSyncBadge(Boolean(state.firebaseUrl));
-      if (state.firebaseUrl) pullFromCloud();
+      if (state.firebaseUrl) {
+        pushToCloud();
+        pullFromCloud();
+      }
     }
 
     function exportCSV() {
-      const headers = ["Date", "Employee Name", "Task Name", "Description", "Start Time", "End Time", "Total Time", "AHT (Mins)", "Status"];
+      if (!state.logs.length) {
+        alert("No logs available to export yet.");
+        return;
+      }
+      const headers = ["Date", "Employee", "Task Name", "Description", "Start Time", "End Time", "Total Time", "AHT (Mins)", "Status"];
       const csvRows = [headers.join(",")];
       state.logs.forEach(l => {
         const row = [
           l.date,
-          `"${l.employee}"`,
-          `"${l.task}"`,
-          `"${(l.description || "").replace(/"/g, '""')}"`,
-          `"${formatTime(l.startTs)}"`,
-          `"${l.endTs ? formatTime(l.endTs) : ""}"`,
-          `"${l.totalTime || ""}"`,
+          l.employee,
+          l.task,
+          l.description,
+          formatTime(l.startTs),
+          l.endTs ? formatTime(l.endTs) : "",
+          l.totalTime || "",
           l.ahtMins !== null ? l.ahtMins : "",
-          `"${l.status}"`
-        ];
+          l.status
+        ].map(v => `"${String(v).replace(/"/g, '""')}"`);
         csvRows.push(row.join(","));
       });
-      const blob = new Blob([csvRows.join("\n")], { type: "text/csv" });
+      const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = `ER_Roofing_AHT_Logs_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
+      URL.revokeObjectURL(url);
     }
 
     function renderAll() {
@@ -697,16 +727,19 @@
       renderKPIs();
       renderLogsTable();
       renderChat();
-      updateClocks();
     }
 
+    // Initial Load
     if (state.currentUser) {
       document.getElementById("profileModal").classList.add("hidden");
     }
     updateSyncBadge(Boolean(state.firebaseUrl));
     renderAll();
+    updateClocks();
     setInterval(updateClocks, 1000);
-    setInterval(pullFromCloud, 5000);
+    setInterval(() => {
+      if (state.firebaseUrl) pullFromCloud();
+    }, 5000);
   </script>
 </body>
 </html>
