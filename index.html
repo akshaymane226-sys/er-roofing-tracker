@@ -15,6 +15,15 @@
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
+  <!-- Toast / Alert Banner -->
+  <div id="toastBanner" class="hidden fixed top-20 right-4 z-50 max-w-sm w-full bg-slate-900 text-white border-l-4 border-amber-400 rounded-xl shadow-2xl p-3.5 flex items-start justify-between gap-3">
+    <div class="min-w-0">
+      <div id="toastTitle" class="text-xs font-extrabold text-amber-300 truncate">New Message</div>
+      <div id="toastBody" class="text-xs text-slate-200 mt-0.5 break-words"></div>
+    </div>
+    <button onclick="hideToast()" class="text-slate-400 hover:text-white text-xs font-bold shrink-0">✕</button>
+  </div>
+
   <!-- Header -->
   <header class="bg-[#2e1065] text-white shadow-lg sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -22,7 +31,7 @@
         <div class="w-10 h-10 rounded-xl bg-amber-400 text-[#2e1065] flex items-center justify-center font-extrabold text-lg shadow">ER</div>
         <div>
           <h1 class="text-sm sm:text-base font-extrabold tracking-wide uppercase">ER Roofing Specialist</h1>
-          <p class="text-[11px] text-purple-200">Live Team Time & Motion (AHT) Tracker</p>
+          <p class="text-[11px] text-purple-200">Live Team Time & Motion (AHT) Command Center</p>
         </div>
       </div>
 
@@ -37,7 +46,10 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="soundToggleBtn" onclick="toggleSoundAlert()" title="Toggle Message Alert Sound" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15 hover:bg-white/20 transition">
+          🔔 Alert ON
+        </button>
         <button id="syncStatusBtn" onclick="openSyncModal()" class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 hover:bg-emerald-500/30 transition">
           <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
           <span id="syncLabel">Cloud Live Synced</span>
@@ -76,7 +88,13 @@
             <span class="text-[11px] font-bold uppercase tracking-wider text-purple-700">Your Workstation</span>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Active Task Timer</h2>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="quickStartCategory('Team Meeting')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+              + Quick Meeting
+            </button>
+            <button type="button" onclick="quickStartCategory('Break')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+              + Quick Break
+            </button>
             <span id="pauseStatusPill" class="hidden text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
               ⏸ PAUSED
             </span>
@@ -117,7 +135,7 @@
 
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Job Ref / Description (Live Sync)</label>
-            <input id="descInput" type="text" oninput="handleLiveDescriptionInput()" placeholder="e.g., Job #1042 - Smith Roof" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600" />
+            <input id="descInput" type="text" oninput="handleLiveDescriptionInput()" onkeydown="handleDescKeydown(event)" placeholder="e.g., Job #1042 - Smith Roof" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600" />
           </div>
 
           <div class="flex items-end gap-1.5 sm:gap-2">
@@ -158,18 +176,18 @@
         </div>
       </div>
 
-      <!-- KPIs Row 2: Today's AHT (Resets Daily IST/EST) & Top Productive Job Today -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <!-- KPIs Row 2: Today's AHT + Top Productive Job Today + Work/Meeting/Break Split -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <div class="bg-white rounded-2xl p-4 border border-indigo-200 shadow-sm flex items-center justify-between gap-3">
           <div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <span class="text-xs font-bold text-indigo-800">Today's Overall AHT (Mins)</span>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Resets Daily IST & EST</span>
             </div>
             <div id="kpiTodayAht" class="text-2xl font-extrabold text-indigo-700 mt-1 tabular-nums">0.00</div>
             <div id="kpiTodayWindowSub" class="text-[11px] text-slate-400 mt-0.5">Today's completed tasks: 0</div>
           </div>
-          <div class="text-right text-[11px] text-slate-500 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/80">
+          <div class="text-right text-[10px] text-slate-500 bg-slate-50 px-2.5 py-2 rounded-xl border border-slate-200/80 shrink-0">
             <div class="font-bold text-slate-700">Daily Cycle</div>
             <div id="dailyCycleDates" class="tabular-nums mt-0.5">IST • EST</div>
           </div>
@@ -177,15 +195,36 @@
 
         <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-sm flex items-center justify-between gap-3">
           <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold text-emerald-800">Most Productive Job Today (All 17 Categories)</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Resets Daily</span>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-bold text-emerald-800">Most Productive Job Today</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">All 17 Jobs</span>
             </div>
-            <div id="kpiTopJobName" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1 truncate">No tasks logged today yet</div>
+            <div id="kpiTopJobName" class="text-base font-extrabold text-slate-900 mt-1 truncate">No tasks logged today yet</div>
             <div id="kpiTopJobMeta" class="text-[11px] text-slate-500 mt-0.5 tabular-nums">Resets automatically at 24h IST & EST</div>
           </div>
           <div id="kpiTopJobBadge" class="shrink-0 text-xs font-extrabold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 tabular-nums">
             0 jobs
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800">Today's Time Breakdown</span>
+            <span class="text-[10px] font-semibold text-slate-400">IST & EST Today</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mt-2 text-center">
+            <div class="rounded-xl bg-emerald-50 border border-emerald-200/80 p-2">
+              <div class="text-[10px] font-bold text-emerald-700">Job Work</div>
+              <div id="splitWorkTime" class="text-xs font-extrabold text-emerald-900 tabular-nums mt-0.5">00:00:00</div>
+            </div>
+            <div class="rounded-xl bg-rose-50 border border-rose-200/80 p-2">
+              <div class="text-[10px] font-bold text-rose-700">Meetings</div>
+              <div id="splitMeetingTime" class="text-xs font-extrabold text-rose-900 tabular-nums mt-0.5">00:00:00</div>
+            </div>
+            <div class="rounded-xl bg-amber-50 border border-amber-200/80 p-2">
+              <div class="text-[10px] font-bold text-amber-800">Break/Pause</div>
+              <div id="splitBreakTime" class="text-xs font-extrabold text-amber-900 tabular-nums mt-0.5">00:00:00</div>
+            </div>
           </div>
         </div>
       </div>
@@ -197,10 +236,13 @@
             <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Live Manager View (Janeth Ma'am)</span>
             <h3 class="text-base font-extrabold text-slate-900">Who's Working Right Now</h3>
           </div>
-          <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-500">
+          <div class="flex items-center gap-2 sm:gap-3 text-[11px] font-semibold text-slate-500 flex-wrap">
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>Available</span>
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>Away</span>
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-400 inline-block"></span>Offline</span>
+            <button onclick="openEodModal()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100">
+              📋 EOD Summary
+            </button>
             <button onclick="addNewMemberPrompt()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100">
               + Add Team Member
             </button>
@@ -219,11 +261,22 @@
             <p class="text-xs text-slate-500">Live description syncs immediately while active, and AHT calculates on completion.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <select id="filterEmployee" onchange="renderLogsTable()" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold bg-slate-50">
+            <input id="filterSearch" type="text" oninput="renderLogsTable()" placeholder="🔍 Search job / notes..." class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white w-40 sm:w-48" />
+            <input id="filterDate" type="date" onchange="renderLogsTable()" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold bg-slate-50" />
+            <select id="filterCategory" onchange="renderLogsTable()" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold bg-slate-50">
+              <option value="ALL">All Categories</option>
+            </select>
+            <select id="filterEmployee" onchange="renderLogsTable()" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold bg-slate-50">
               <option value="ALL">All Employees</option>
             </select>
+            <button onclick="resetLogFilters()" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">
+              Reset
+            </button>
             <button onclick="exportCSV()" class="bg-[#2e1065] hover:bg-purple-900 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow-sm">
-              ⬇ Export Excel / CSV
+              ⬇ Export CSV
+            </button>
+            <button onclick="exportJsonSnapshot()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-lg shadow-sm">
+              💾 JSON Backup
             </button>
           </div>
         </div>
@@ -325,6 +378,24 @@
 
   </main>
 
+  <!-- EOD Summary Modal -->
+  <div id="eodModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Executive Shift Digest</span>
+          <h3 class="text-lg font-extrabold text-slate-900">End-of-Day Team Summary</h3>
+        </div>
+        <button onclick="closeEodModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+      <pre id="eodSummaryText" class="bg-slate-900 text-slate-100 rounded-xl p-4 text-xs whitespace-pre-wrap font-mono leading-relaxed max-h-[340px] overflow-y-auto"></pre>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeEodModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100">Close</button>
+        <button onclick="copyEodSummary()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700">📋 Copy Report</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Profile Modal -->
   <div id="profileModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
@@ -346,6 +417,9 @@
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-extrabold text-slate-900">Live Multi-Device Sync & Backup</h3>
         <button onclick="closeSyncModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+      <div id="lastSyncMeta" class="text-[11px] text-slate-500 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+        Last synced: Never in this session
       </div>
       <div>
         <label class="block text-xs font-bold text-slate-700 mb-1">Firebase Realtime Database URL</label>
@@ -387,6 +461,27 @@
       "Break"
     ];
 
+    // Target AHT benchmarks (minutes) for soft visual guidance
+    const TARGET_AHT_MINS = {
+      "Buildertrend Job Entry": 12,
+      "CompanyCam Photo Upload": 15,
+      "CompanyCam Report": 25,
+      "Roof Estimate - Retail": 35,
+      "Insurance Estimate": 45,
+      "Insurance Estimate Review": 25,
+      "Roof Estimate & Supplement Review": 35,
+      "Drone Photo Review": 20,
+      "Retail Invoice": 15,
+      "Insurance Invoice": 20,
+      "Work Site": 90,
+      "Customer Follow-Up Call/Email": 12,
+      "Insurance Claim Coordination": 25,
+      "Material Order & Scheduling": 20,
+      "Social Media & Website Update": 30,
+      "Team Meeting": 45,
+      "Break": 15
+    };
+
     const DEFAULT_TEAM = [
       { name: "Akshay", role: "Operations & Digital Specialist", location: "Hyderabad (IST)" },
       { name: "Janeth Carrillo", role: "Owner / Manager", location: "Atlanta, GA (EST)" },
@@ -403,6 +498,11 @@
       "🏠", "📸", "📋", "⏰", "👀",
       "🎉", "💪", "🤝", "⚠️", "❓"
     ];
+
+    let audioCtx = null;
+    let toastTimer = null;
+    let lastAlertedMsgId = Number(localStorage.getItem("er_last_alert_msg_id") || 0);
+    let lastSyncedAtTs = 0;
 
     function safeJsonParse(key, fallback) {
       try {
@@ -517,6 +617,7 @@
       ]),
       deletedMessageIds: safeJsonParse("er_deleted_msg_ids", []),
       presence: safeJsonParse("er_presence", {}),
+      soundEnabled: localStorage.getItem("er_sound_enabled") !== "false",
       lastCycleKey: getCurrentDailyCycleKey(Date.now()),
       activeTab: "live",
       activeChannel: "general-ops",
@@ -533,6 +634,104 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    // Short, loud/punchy two-note chime (~0.35s total)
+    function playLoudShortAlert() {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        const now = audioCtx.currentTime;
+
+        const notes = [
+          { freq: 987.77, start: 0, dur: 0.13 },     // B5 crisp high tone
+          { freq: 1318.51, start: 0.15, dur: 0.18 }  // E6 punchy second tone
+        ];
+
+        notes.forEach(n => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(n.freq, now + n.start);
+
+          gain.gain.setValueAtTime(0.001, now + n.start);
+          gain.gain.exponentialRampToValueAtTime(0.75, now + n.start + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(now + n.start);
+          osc.stop(now + n.start + n.dur + 0.02);
+        });
+      } catch (e) {}
+    }
+
+    function showToast(title, body) {
+      const banner = document.getElementById("toastBanner");
+      document.getElementById("toastTitle").textContent = title;
+      document.getElementById("toastBody").textContent = body;
+      banner.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add("hidden");
+      }, 4500);
+    }
+
+    function hideToast() {
+      document.getElementById("toastBanner").classList.add("hidden");
+    }
+
+    function updateSoundButton() {
+      const btn = document.getElementById("soundToggleBtn");
+      if (!btn) return;
+      if (state.soundEnabled) {
+        btn.textContent = "🔔 Alert ON";
+        btn.className = "text-xs font-bold px-2.5 py-1.5 rounded-lg bg-amber-400/20 border border-amber-300/40 text-amber-200 hover:bg-amber-400/30 transition";
+      } else {
+        btn.textContent = "🔕 Muted";
+        btn.className = "text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15 text-slate-300 hover:bg-white/20 transition";
+      }
+    }
+
+    function toggleSoundAlert() {
+      state.soundEnabled = !state.soundEnabled;
+      localStorage.setItem("er_sound_enabled", String(state.soundEnabled));
+      updateSoundButton();
+      if (state.soundEnabled) {
+        playLoudShortAlert();
+      }
+    }
+
+    function checkIncomingMessageAlerts(prevMessages, nextMessages) {
+      if (!state.currentUser) return;
+      const prevIds = new Set((prevMessages || []).map(m => Number(m.id)));
+      const incoming = (nextMessages || []).filter(m => {
+        const idNum = Number(m.id);
+        if (!idNum || idNum <= lastAlertedMsgId || prevIds.has(idNum)) return false;
+        if (m.sender === state.currentUser) return false;
+        if (String(m.channel).startsWith("dm__")) {
+          return String(m.channel).split("__").includes(state.currentUser);
+        }
+        return true;
+      });
+
+      if (!incoming.length) return;
+      const latest = incoming[incoming.length - 1];
+      lastAlertedMsgId = Math.max(lastAlertedMsgId, ...incoming.map(x => Number(x.id)));
+      localStorage.setItem("er_last_alert_msg_id", String(lastAlertedMsgId));
+
+      const isViewingThisExactChat = state.activeTab === "chat" && !document.hidden && state.activeChannel === latest.channel;
+      if (!isViewingThisExactChat) {
+        playLoudShortAlert();
+        const chLabel = String(latest.channel).startsWith("dm__") ? "Direct Message" : "#" + latest.channel;
+        showToast(`${latest.sender} (${chLabel})`, latest.text);
+      }
     }
 
     function getMemberPresence(memberName, nowTs = Date.now()) {
@@ -621,6 +820,7 @@
             updatedAt: Date.now()
           })
         });
+        lastSyncedAtTs = Date.now();
         updateSyncBadge(true);
       } catch (err) {
         updateSyncBadge(false);
@@ -634,6 +834,7 @@
         const res = await fetch(base + "/trackerState.json");
         const data = await res.json();
         if (data) {
+          const prevMessages = [...state.messages];
           if (Array.isArray(data.team)) state.team = mergeDefaultTeam(data.team);
           if (Array.isArray(data.logs)) {
             const myActive = state.logs.find(l => l.employee === state.currentUser && l.status === "In Progress");
@@ -665,6 +866,8 @@
             state.presence = mergedPresence;
           }
 
+          checkIncomingMessageAlerts(prevMessages, state.messages);
+
           let seenChanged = false;
           if (state.activeTab === "chat" && !document.hidden) {
             seenChanged = markCurrentChannelAsSeen();
@@ -676,6 +879,7 @@
           localStorage.setItem("er_deleted_msg_ids", JSON.stringify(state.deletedMessageIds));
           localStorage.setItem("er_presence", JSON.stringify(state.presence));
 
+          lastSyncedAtTs = Date.now();
           renderAll();
           if (seenChanged) {
             pushToCloud();
@@ -690,6 +894,7 @@
     function updateSyncBadge(online) {
       const dot = document.getElementById("syncDot");
       const label = document.getElementById("syncLabel");
+      const meta = document.getElementById("lastSyncMeta");
       if (!state.firebaseUrl) {
         dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
         label.textContent = "Local Mode (Setup Sync)";
@@ -699,6 +904,11 @@
       } else {
         dot.className = "w-2 h-2 rounded-full bg-rose-400";
         label.textContent = "Retrying Cloud Sync...";
+      }
+      if (meta) {
+        meta.textContent = lastSyncedAtTs
+          ? `Last cloud sync: ${new Date(lastSyncedAtTs).toLocaleTimeString()}`
+          : "Last cloud sync: Waiting for connection...";
       }
     }
 
@@ -746,6 +956,16 @@
       setTimeout(() => { state.isTypingDesc = false; }, 1500);
     }
 
+    function handleDescKeydown(e) {
+      if (e.key === "Enter") {
+        const activeLog = state.logs.find(l => l.employee === state.currentUser && l.status === "In Progress");
+        if (!activeLog) {
+          e.preventDefault();
+          startTask();
+        }
+      }
+    }
+
     function handleTaskChange() {
       const taskVal = document.getElementById("taskSelect").value;
       const activeLog = state.logs.find(l => l.employee === state.currentUser && l.status === "In Progress");
@@ -754,6 +974,20 @@
         saveLocal();
         renderAll();
       }
+    }
+
+    function quickStartCategory(catName) {
+      if (!state.currentUser) {
+        openProfileModal();
+        return;
+      }
+      const existing = state.logs.find(l => l.employee === state.currentUser && l.status === "In Progress");
+      if (existing) {
+        alert("Please END your current active task first before starting a quick task.");
+        return;
+      }
+      document.getElementById("taskSelect").value = catName;
+      startTask();
     }
 
     function updateClocks() {
@@ -929,10 +1163,15 @@
     function renderTeamSelectors() {
       const userSelect = document.getElementById("userSelect");
       const filterSelect = document.getElementById("filterEmployee");
+      const catSelect = document.getElementById("filterCategory");
       const profileList = document.getElementById("profileCardsList");
 
+      const currentCatFilter = catSelect ? catSelect.value : "ALL";
       userSelect.innerHTML = state.team.map(m => `<option value="${escapeHtml(m.name)}" ${m.name === state.currentUser ? "selected" : ""}>${escapeHtml(m.name)}</option>`).join("");
       filterSelect.innerHTML = `<option value="ALL">All Employees</option>` + state.team.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join("");
+      if (catSelect) {
+        catSelect.innerHTML = `<option value="ALL">All Categories</option>` + JOB_CATEGORIES.map(c => `<option value="${escapeHtml(c)}" ${c === currentCatFilter ? "selected" : ""}>${escapeHtml(c)}</option>`).join("");
+      }
 
       profileList.innerHTML = state.team.map(m => `
         <button onclick="selectProfile('${escapeHtml(m.name)}')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-purple-600 hover:bg-purple-50 transition flex items-center justify-between">
@@ -969,6 +1208,10 @@
           }
         }
 
+        const targetMins = active ? TARGET_AHT_MINS[active.task] : null;
+        const liveMins = active ? getActiveElapsedMs(active, now) / 60000 : 0;
+        const overTarget = Boolean(active && targetMins && liveMins > targetMins * 1.5);
+
         return `
           <div class="rounded-xl border ${active ? theme.cardClass : "border-slate-200 bg-slate-50"} p-3.5 flex flex-col justify-between gap-2">
             <div class="flex items-start justify-between gap-2">
@@ -986,7 +1229,10 @@
             </div>
             ${active ? `
               <div class="rounded-lg p-2.5 border ${theme.boxClass}">
-                <div class="text-xs font-bold text-slate-800">${escapeHtml(active.task)}</div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="text-xs font-bold text-slate-800">${escapeHtml(active.task)}</div>
+                  ${targetMins ? `<span class="text-[10px] font-semibold ${overTarget ? "text-amber-700" : "text-slate-400"}">Target ~${targetMins}m</span>` : ""}
+                </div>
                 <div class="text-[11px] text-slate-500 truncate">${escapeHtml(active.description || "-")}</div>
                 <div data-live-log-id="${escapeHtml(active.id)}" class="text-base font-extrabold tabular-nums ${active.isPaused ? "text-amber-600" : theme.timerClass} mt-1">${formatDuration(getActiveElapsedMs(active, now))}</div>
               </div>
@@ -1029,6 +1275,30 @@
       document.getElementById("dailyCycleDates").textContent = `IST ${getZoneDateKey(now, "Asia/Kolkata")} • EST ${getZoneDateKey(now, "America/New_York")}`;
       document.getElementById("logCountBadge").textContent = state.logs.length;
 
+      // Work vs Meeting vs Break/Pause split for today
+      let workMs = 0;
+      let meetingMs = 0;
+      let breakPauseMs = 0;
+
+      todayLogs.forEach(l => {
+        const activeMs = getActiveElapsedMs(l, now);
+        const pausedMs = getTotalPausedMs(l, now);
+        breakPauseMs += pausedMs;
+        const cat = String(l.task || "").toLowerCase();
+        if (cat === "break") {
+          breakPauseMs += activeMs;
+        } else if (cat === "team meeting") {
+          meetingMs += activeMs;
+        } else {
+          workMs += activeMs;
+        }
+      });
+
+      document.getElementById("splitWorkTime").textContent = formatDuration(workMs);
+      document.getElementById("splitMeetingTime").textContent = formatDuration(meetingMs);
+      document.getElementById("splitBreakTime").textContent = formatDuration(breakPauseMs);
+
+      // Most productive job category today
       const categoryStats = {};
       JOB_CATEGORIES.forEach(cat => {
         categoryStats[cat] = { count: 0, totalMs: 0 };
@@ -1061,7 +1331,7 @@
         const [topCat, topStat] = pool[0];
         const avgMins = (topStat.totalMs / topStat.count / 60000).toFixed(2);
         topNameEl.textContent = topCat;
-        topMetaEl.textContent = `Active/Total time: ${formatDuration(topStat.totalMs)} • Avg AHT: ${avgMins} mins`;
+        topMetaEl.textContent = `Time: ${formatDuration(topStat.totalMs)} • Avg AHT: ${avgMins} mins`;
         topBadgeEl.textContent = `${topStat.count} ${topStat.count === 1 ? "job" : "jobs"}`;
         topBadgeEl.className = "shrink-0 text-xs font-extrabold px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-200 tabular-nums";
       }
@@ -1069,12 +1339,30 @@
 
     function renderLogsTable() {
       const now = Date.now();
-      const filter = document.getElementById("filterEmployee").value;
-      const rows = filter === "ALL" ? state.logs : state.logs.filter(l => l.employee === filter);
+      const empFilter = document.getElementById("filterEmployee").value;
+      const catFilter = document.getElementById("filterCategory")?.value || "ALL";
+      const dateFilter = document.getElementById("filterDate")?.value || "";
+      const searchFilter = (document.getElementById("filterSearch")?.value || "").trim().toLowerCase();
+
+      const rows = state.logs.filter(l => {
+        if (empFilter !== "ALL" && l.employee !== empFilter) return false;
+        if (catFilter !== "ALL" && l.task !== catFilter) return false;
+        if (dateFilter) {
+          const logIso = getZoneDateKey(l.startTs, "Asia/Kolkata");
+          const logEstIso = getZoneDateKey(l.startTs, "America/New_York");
+          if (logIso !== dateFilter && logEstIso !== dateFilter) return false;
+        }
+        if (searchFilter) {
+          const hay = `${l.employee} ${l.task} ${l.description || ""} ${l.date}`.toLowerCase();
+          if (!hay.includes(searchFilter)) return false;
+        }
+        return true;
+      });
+
       const tbody = document.getElementById("logsTableBody");
 
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-slate-400">No activity logs recorded yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-slate-400">No matching activity logs found.</td></tr>`;
         return;
       }
 
@@ -1112,6 +1400,55 @@
           </tr>
         `;
       }).join("");
+    }
+
+    function resetLogFilters() {
+      document.getElementById("filterSearch").value = "";
+      document.getElementById("filterDate").value = "";
+      document.getElementById("filterCategory").value = "ALL";
+      document.getElementById("filterEmployee").value = "ALL";
+      renderLogsTable();
+    }
+
+    function openEodModal() {
+      const now = Date.now();
+      const todayLogs = state.logs.filter(l => isLogInCurrentDayCycle(l, now));
+      const completed = todayLogs.filter(l => l.status === "Completed");
+      const todayAht = completed.length
+        ? (completed.reduce((s, x) => s + (Number(x.ahtMins) || 0), 0) / completed.length).toFixed(2)
+        : "0.00";
+
+      const lines = [
+        `ER ROOFING SPECIALIST — DAILY TEAM REPORT`,
+        `IST: ${getZoneDateKey(now, "Asia/Kolkata")} | EST: ${getZoneDateKey(now, "America/New_York")}`,
+        `----------------------------------------`,
+        `Total Logs Today: ${todayLogs.length} | Completed: ${completed.length} | Today Avg AHT: ${todayAht} mins`,
+        ``
+      ];
+
+      state.team.forEach(m => {
+        const mLogs = todayLogs.filter(l => l.employee === m.name);
+        if (!mLogs.length) return;
+        const mComp = mLogs.filter(l => l.status === "Completed");
+        const mActiveMs = mLogs.reduce((s, l) => s + getActiveElapsedMs(l, now), 0);
+        const mPausedMs = mLogs.reduce((s, l) => s + getTotalPausedMs(l, now), 0);
+        const mAvg = mComp.length ? (mComp.reduce((s, l) => s + (Number(l.ahtMins) || 0), 0) / mComp.length).toFixed(2) : "0.00";
+        lines.push(`• ${m.name}: ${mLogs.length} logs (${mComp.length} done) | Active ${formatDuration(mActiveMs)} | Pause ${formatDuration(mPausedMs)} | Avg AHT ${mAvg}m`);
+      });
+
+      document.getElementById("eodSummaryText").textContent = lines.join("\n");
+      document.getElementById("eodModal").classList.remove("hidden");
+    }
+
+    function closeEodModal() {
+      document.getElementById("eodModal").classList.add("hidden");
+    }
+
+    function copyEodSummary() {
+      const txt = document.getElementById("eodSummaryText").textContent;
+      navigator.clipboard?.writeText(txt).then(() => {
+        showToast("Copied", "EOD report copied to clipboard!");
+      }).catch(() => {});
     }
 
     function isUnreadForMe(msg) {
@@ -1237,7 +1574,6 @@
         const isMe = m.sender === state.currentUser;
         const seenList = Array.isArray(m.seenBy) ? m.seenBy : [];
         const seenByOthers = seenList.filter(u => u !== m.sender);
-        const isSeen = seenByOthers.length > 0;
 
         let seenLabel = "";
         if (isMe) {
@@ -1247,7 +1583,7 @@
               ? `<span class="text-sky-600 font-bold" title="Seen by ${escapeHtml(seenByOthers.join(", "))}">✓✓ Seen</span>`
               : `<span class="text-slate-400">✓ Sent</span>`;
           } else {
-            seenLabel = isSeen
+            seenLabel = seenByOthers.length > 0
               ? `<span class="text-sky-600 font-bold" title="Seen by ${escapeHtml(seenByOthers.join(", "))}">✓✓ Seen (${seenByOthers.length})</span>`
               : `<span class="text-slate-400">✓ Sent</span>`;
           }
@@ -1336,11 +1672,15 @@
       const text = input.value.trim();
       if (!text) return;
 
+      const msgId = Date.now();
+      lastAlertedMsgId = Math.max(lastAlertedMsgId, msgId);
+      localStorage.setItem("er_last_alert_msg_id", String(lastAlertedMsgId));
+
       const nowStr = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short" }) + ", " +
         new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
       state.messages.push({
-        id: Date.now(),
+        id: msgId,
         channel: state.activeChannel,
         sender: state.currentUser,
         recipient: state.activeDmTarget || "",
@@ -1455,6 +1795,7 @@
     function openSyncModal() {
       document.getElementById("firebaseUrlInput").value = state.firebaseUrl;
       document.getElementById("sheetsWebhookInput").value = state.sheetsWebhook;
+      updateSyncBadge(Boolean(state.firebaseUrl));
       document.getElementById("syncModal").classList.remove("hidden");
     }
 
@@ -1510,6 +1851,22 @@
       URL.revokeObjectURL(url);
     }
 
+    function exportJsonSnapshot() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        team: state.team,
+        logs: state.logs,
+        messages: state.messages
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ER_Roofing_Snapshot_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
     function renderAll() {
       renderTeamSelectors();
       syncWorkstationInputsWithActiveLog();
@@ -1523,6 +1880,9 @@
     ["mousemove", "keydown", "click", "scroll", "touchstart"].forEach(ev => {
       window.addEventListener(ev, () => {
         state.lastInteractionTs = Date.now();
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
       }, { passive: true });
     });
 
@@ -1549,6 +1909,7 @@
       document.getElementById("profileModal").classList.add("hidden");
       recordMyPresence("available");
     }
+    updateSoundButton();
     renderEmojiGrid();
     updateSyncBadge(Boolean(state.firebaseUrl));
     renderAll();
