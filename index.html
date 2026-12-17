@@ -134,23 +134,59 @@
         </div>
       </div>
 
-      <!-- KPIs -->
+      <!-- KPIs Row 1: Counts & AHT (Overall + Today IST/EST) -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <div class="text-xs font-semibold text-slate-500">Total Logs Today</div>
+          <div class="text-xs font-semibold text-slate-500">Today's Logs (IST/EST)</div>
           <div id="kpiTotal" class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">0</div>
+          <div id="kpiAllTimeTotalSub" class="text-[11px] text-slate-400 mt-0.5 tabular-nums">All-time logs: 0</div>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <div class="text-xs font-semibold text-slate-500">Completed Tasks</div>
+          <div class="text-xs font-semibold text-slate-500">Completed Today</div>
           <div id="kpiCompleted" class="text-2xl font-extrabold text-emerald-600 mt-1 tabular-nums">0</div>
+          <div id="kpiAllTimeCompletedSub" class="text-[11px] text-slate-400 mt-0.5 tabular-nums">All-time completed: 0</div>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
           <div class="text-xs font-semibold text-slate-500">In Progress / Paused</div>
           <div id="kpiInProgress" class="text-2xl font-extrabold text-amber-600 mt-1 tabular-nums">0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Active timers right now</div>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <div class="text-xs font-semibold text-slate-500">Overall AHT (Mins)</div>
+          <div class="text-xs font-semibold text-slate-500">Overall AHT (All-Time)</div>
           <div id="kpiAht" class="text-2xl font-extrabold text-purple-700 mt-1 tabular-nums">0.00</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Mins across all completed logs</div>
+        </div>
+      </div>
+
+      <!-- KPIs Row 2: Today's AHT (Resets Daily IST/EST) & Top Productive Job Today -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-indigo-200 shadow-sm flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-indigo-800">Today's Overall AHT (Mins)</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Resets Daily IST & EST</span>
+            </div>
+            <div id="kpiTodayAht" class="text-2xl font-extrabold text-indigo-700 mt-1 tabular-nums">0.00</div>
+            <div id="kpiTodayWindowSub" class="text-[11px] text-slate-400 mt-0.5">Today's completed tasks: 0</div>
+          </div>
+          <div class="text-right text-[11px] text-slate-500 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/80">
+            <div class="font-bold text-slate-700">Daily Cycle</div>
+            <div id="dailyCycleDates" class="tabular-nums mt-0.5">IST • EST</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-sm flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-emerald-800">Most Productive Job Today (All 17 Categories)</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Resets Daily</span>
+            </div>
+            <div id="kpiTopJobName" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1 truncate">No tasks logged today yet</div>
+            <div id="kpiTopJobMeta" class="text-[11px] text-slate-500 mt-0.5 tabular-nums">Resets automatically at 24h IST & EST</div>
+          </div>
+          <div id="kpiTopJobBadge" class="shrink-0 text-xs font-extrabold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 tabular-nums">
+            0 jobs
+          </div>
         </div>
       </div>
 
@@ -328,8 +364,28 @@
 
   <script>
     const DEFAULT_FIREBASE_URL = "https://er-roofing-tracker-default-rtdb.firebaseio.com";
-    const ACTIVE_WINDOW_MS = 90 * 1000;   // 90 sec => Available (Green)
-    const AWAY_WINDOW_MS = 10 * 60 * 1000; // 10 min => Away (Yellow), beyond => Offline (Grey)
+    const ACTIVE_WINDOW_MS = 90 * 1000;
+    const AWAY_WINDOW_MS = 10 * 60 * 1000;
+
+    const JOB_CATEGORIES = [
+      "Buildertrend Job Entry",
+      "CompanyCam Photo Upload",
+      "CompanyCam Report",
+      "Roof Estimate - Retail",
+      "Insurance Estimate",
+      "Insurance Estimate Review",
+      "Roof Estimate & Supplement Review",
+      "Drone Photo Review",
+      "Retail Invoice",
+      "Insurance Invoice",
+      "Work Site",
+      "Customer Follow-Up Call/Email",
+      "Insurance Claim Coordination",
+      "Material Order & Scheduling",
+      "Social Media & Website Update",
+      "Team Meeting",
+      "Break"
+    ];
 
     const DEFAULT_TEAM = [
       { name: "Akshay", role: "Operations & Digital Specialist", location: "Hyderabad (IST)" },
@@ -365,6 +421,36 @@
         }
       });
       return list;
+    }
+
+    function getZoneDateKey(ts, timeZone) {
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(new Date(Number(ts || Date.now())));
+    }
+
+    function getCurrentDailyCycleKey(nowTs = Date.now()) {
+      const istKey = getZoneDateKey(nowTs, "Asia/Kolkata");
+      const estKey = getZoneDateKey(nowTs, "America/New_York");
+      return `${istKey}|${estKey}`;
+    }
+
+    // Matches log if its start OR end falls on today's IST date OR today's EST date
+    function isLogInCurrentDayCycle(log, nowTs = Date.now()) {
+      const todayIST = getZoneDateKey(nowTs, "Asia/Kolkata");
+      const todayEST = getZoneDateKey(nowTs, "America/New_York");
+      const startTs = Number(log.startTs || 0);
+      const endTs = Number(log.endTs || 0);
+
+      const candidateTs = [startTs, endTs].filter(Boolean);
+      return candidateTs.some(t => {
+        const zIst = getZoneDateKey(t, "Asia/Kolkata");
+        const zEst = getZoneDateKey(t, "America/New_York");
+        return zIst === todayIST || zEst === todayEST;
+      });
     }
 
     function getTaskTheme(taskName) {
@@ -432,6 +518,7 @@
       ]),
       deletedMessageIds: safeJsonParse("er_deleted_msg_ids", []),
       presence: safeJsonParse("er_presence", {}),
+      lastCycleKey: getCurrentDailyCycleKey(Date.now()),
       activeTab: "live",
       activeChannel: "general-ops",
       activeDmTarget: "",
@@ -628,6 +715,12 @@
       const nowDate = new Date(now);
       document.getElementById("clockIST").textContent = nowDate.toLocaleTimeString("en-US", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit" });
       document.getElementById("clockATL").textContent = nowDate.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+      const cycleKey = getCurrentDailyCycleKey(now);
+      if (cycleKey !== state.lastCycleKey) {
+        state.lastCycleKey = cycleKey;
+        renderAll();
+      }
 
       const activeLog = state.logs.find(l => l.employee === state.currentUser && l.status === "In Progress");
       const display = document.getElementById("activeTimerDisplay");
@@ -858,15 +951,69 @@
     }
 
     function renderKPIs() {
-      const completed = state.logs.filter(l => l.status === "Completed");
+      const now = Date.now();
+      const todayLogs = state.logs.filter(l => isLogInCurrentDayCycle(l, now));
+      const todayCompleted = todayLogs.filter(l => l.status === "Completed");
+      const allCompleted = state.logs.filter(l => l.status === "Completed");
       const inProgress = state.logs.filter(l => l.status === "In Progress");
-      const avgAht = completed.length ? (completed.reduce((s, x) => s + (x.ahtMins || 0), 0) / completed.length).toFixed(2) : "0.00";
 
-      document.getElementById("kpiTotal").textContent = state.logs.length;
-      document.getElementById("kpiCompleted").textContent = completed.length;
+      const overallAht = allCompleted.length
+        ? (allCompleted.reduce((s, x) => s + (Number(x.ahtMins) || 0), 0) / allCompleted.length).toFixed(2)
+        : "0.00";
+
+      const todayAht = todayCompleted.length
+        ? (todayCompleted.reduce((s, x) => s + (Number(x.ahtMins) || 0), 0) / todayCompleted.length).toFixed(2)
+        : "0.00";
+
+      document.getElementById("kpiTotal").textContent = todayLogs.length;
+      document.getElementById("kpiAllTimeTotalSub").textContent = `All-time logs: ${state.logs.length}`;
+      document.getElementById("kpiCompleted").textContent = todayCompleted.length;
+      document.getElementById("kpiAllTimeCompletedSub").textContent = `All-time completed: ${allCompleted.length}`;
       document.getElementById("kpiInProgress").textContent = inProgress.length;
-      document.getElementById("kpiAht").textContent = avgAht;
+      document.getElementById("kpiAht").textContent = overallAht;
+
+      document.getElementById("kpiTodayAht").textContent = todayAht;
+      document.getElementById("kpiTodayWindowSub").textContent = `Today's completed tasks: ${todayCompleted.length}`;
+      document.getElementById("dailyCycleDates").textContent = `IST ${getZoneDateKey(now, "Asia/Kolkata")} • EST ${getZoneDateKey(now, "America/New_York")}`;
       document.getElementById("logCountBadge").textContent = state.logs.length;
+
+      // Most productive job category today across all 17 categories (excluding pure "Break" unless only break exists)
+      const categoryStats = {};
+      JOB_CATEGORIES.forEach(cat => {
+        categoryStats[cat] = { count: 0, totalMs: 0 };
+      });
+
+      todayLogs.forEach(l => {
+        const cat = l.task || "Other";
+        if (!categoryStats[cat]) categoryStats[cat] = { count: 0, totalMs: 0 };
+        categoryStats[cat].count += 1;
+        categoryStats[cat].totalMs += getActiveElapsedMs(l, now);
+      });
+
+      const workCategories = Object.entries(categoryStats).filter(([cat, st]) => cat !== "Break" && st.count > 0);
+      const pool = workCategories.length ? workCategories : Object.entries(categoryStats).filter(([, st]) => st.count > 0);
+
+      const topNameEl = document.getElementById("kpiTopJobName");
+      const topMetaEl = document.getElementById("kpiTopJobMeta");
+      const topBadgeEl = document.getElementById("kpiTopJobBadge");
+
+      if (!pool.length) {
+        topNameEl.textContent = "No tasks logged today yet";
+        topMetaEl.textContent = "Fresh day cycle active — log a task to track top job";
+        topBadgeEl.textContent = "0 jobs";
+        topBadgeEl.className = "shrink-0 text-xs font-extrabold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 tabular-nums";
+      } else {
+        pool.sort((a, b) => {
+          if (b[1].count !== a[1].count) return b[1].count - a[1].count;
+          return b[1].totalMs - a[1].totalMs;
+        });
+        const [topCat, topStat] = pool[0];
+        const avgMins = (topStat.totalMs / topStat.count / 60000).toFixed(2);
+        topNameEl.textContent = topCat;
+        topMetaEl.textContent = `Active/Total time: ${formatDuration(topStat.totalMs)} • Avg AHT: ${avgMins} mins`;
+        topBadgeEl.textContent = `${topStat.count} ${topStat.count === 1 ? "job" : "jobs"}`;
+        topBadgeEl.className = "shrink-0 text-xs font-extrabold px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-200 tabular-nums";
+      }
     }
 
     function renderLogsTable() {
@@ -1317,7 +1464,6 @@
       renderChat();
     }
 
-    // Activity & Presence Listeners
     ["mousemove", "keydown", "click", "scroll", "touchstart"].forEach(ev => {
       window.addEventListener(ev, () => {
         state.lastInteractionTs = Date.now();
