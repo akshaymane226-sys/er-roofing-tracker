@@ -20,6 +20,23 @@
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
+  <!-- Incoming Call Alert Banner -->
+  <div id="incomingCallBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-md w-[94%] bg-slate-950 text-white border-2 border-emerald-400 rounded-2xl shadow-2xl p-4 flex items-center justify-between gap-3">
+    <div class="min-w-0">
+      <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Incoming Call / Meeting</div>
+      <div id="incomingCallTitle" class="text-sm font-extrabold text-white truncate mt-0.5">Teammate Calling...</div>
+      <div id="incomingCallSub" class="text-[11px] text-slate-300 truncate">Click Accept to join</div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button onclick="acceptIncomingCall()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl transition">
+        📞 Accept
+      </button>
+      <button onclick="declineIncomingCall()" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs px-3 py-2 rounded-xl transition">
+        ✕ Decline
+      </button>
+    </div>
+  </div>
+
   <!-- Toast / Alert Banner -->
   <div id="toastBanner" class="hidden fixed top-20 right-4 z-50 max-w-sm w-full bg-slate-900 text-white border-l-4 border-amber-400 rounded-xl shadow-2xl p-3.5 flex items-start justify-between gap-3">
     <div class="min-w-0">
@@ -33,7 +50,7 @@
   <header id="mainHeader" class="bg-[#2e1065] text-white shadow-lg sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-amber-400 text-[#2e1065] flex items-center justify-center font-extrabold text-lg shadow">ER</div>
+        <div id="brandBadge" class="w-10 h-10 rounded-xl bg-amber-400 text-[#2e1065] flex items-center justify-center font-extrabold text-lg shadow">ER</div>
         <div>
           <h1 class="text-sm sm:text-base font-extrabold tracking-wide uppercase">ER Roofing Specialist</h1>
           <p class="text-[11px] text-purple-200">Live Team Time & Motion (AHT) Command Center</p>
@@ -75,7 +92,7 @@
           Activity Logs & Export (<span id="logCountBadge">0</span>)
         </button>
         <button onclick="switchTab('chat')" id="tab-chat" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-purple-200 hover:text-white whitespace-nowrap flex items-center gap-1.5">
-          Internal Team Chat & DMs
+          Internal Team Chat, DMs & Calls
           <span id="chatCountBadge" class="hidden bg-amber-400 text-[#2e1065] text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
         </button>
         <button onclick="switchTab('timesheet')" id="tab-timesheet" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-purple-200 hover:text-white whitespace-nowrap">
@@ -311,10 +328,62 @@
       </div>
     </section>
 
-    <!-- TAB 3: INTERNAL TEAM CHAT & DMs -->
-    <section id="view-chat" class="hidden">
+    <!-- TAB 3: INTERNAL TEAM CHAT, DMs & CALLS/MEETINGS -->
+    <section id="view-chat" class="hidden space-y-4">
+      <!-- Live Call / Group Meeting Stage (Visible when a call or group meeting is active) -->
+      <div id="callStagePanel" class="hidden bg-slate-950 text-white rounded-2xl shadow-xl border border-slate-800 p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+            <div>
+              <div id="callStageTitle" class="text-sm font-extrabold text-white">Live Call</div>
+              <div id="callStageStatus" class="text-[11px] text-emerald-300 tabular-nums">Connecting...</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" id="btnToggleMic" onclick="toggleCallMic()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">
+              🎤 Mic ON
+            </button>
+            <button type="button" id="btnToggleCam" onclick="toggleCallCam()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">
+              📹 Cam ON
+            </button>
+            <button type="button" onclick="shareScreenInCall()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-xs font-bold">
+              🖥️ Share Screen
+            </button>
+            <button type="button" onclick="hangUpCall()" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">
+              📵 End Call
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="relative bg-slate-900 rounded-xl overflow-hidden border border-slate-800 aspect-video flex items-center justify-center">
+            <video id="localCallVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+            <span class="absolute bottom-2 left-2 text-[10px] font-bold bg-black/65 px-2 py-0.5 rounded">You</span>
+          </div>
+          <div class="relative bg-slate-900 rounded-xl overflow-hidden border border-slate-800 aspect-video flex items-center justify-center">
+            <video id="remoteCallVideo" autoplay playsinline class="w-full h-full object-cover"></video>
+            <audio id="remoteCallAudio" autoplay></audio>
+            <span id="remoteParticipantLabel" class="absolute bottom-2 left-2 text-[10px] font-bold bg-black/65 px-2 py-0.5 rounded">Team / Remote</span>
+          </div>
+        </div>
+      </div>
+
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden grid grid-cols-1 md:grid-cols-4 min-h-[520px]">
         <div class="bg-slate-900 text-white p-4 flex flex-col gap-4">
+          <!-- Group Audio & Video Meeting Quick Actions -->
+          <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-2.5 space-y-2">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Group Call & Meeting</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="startGroupCall(false)" class="py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition">
+                📞 Group Call
+              </button>
+              <button type="button" onclick="startGroupCall(true)" class="py-1.5 px-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold transition">
+                🎥 Video Meet
+              </button>
+            </div>
+          </div>
+
           <div>
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Team Channels</div>
             <div class="space-y-1">
@@ -335,14 +404,14 @@
 
           <div class="border-t border-slate-800 pt-3 flex-1 flex flex-col min-h-0">
             <div class="flex items-center justify-between mb-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Direct Messages (DM)</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Direct Messages & Calls</span>
               <span class="text-[10px] text-slate-400">🟢 Avail • 🟡 Away • ⚫ Off</span>
             </div>
             <input
               id="dmSearchInput"
               type="text"
               oninput="renderDmSidebar()"
-              placeholder="🔍 Search name to DM..."
+              placeholder="🔍 Search name to DM/Call..."
               class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-400 mb-2"
             />
             <div id="dmUserList" class="space-y-1 overflow-y-auto max-h-[240px] pr-0.5"></div>
@@ -355,9 +424,17 @@
               <h4 id="activeChannelTitle" class="text-sm font-extrabold text-slate-900"># general-ops</h4>
               <p id="activeChannelSubtitle" class="text-[11px] text-slate-500">Hyderabad ↔ Atlanta Live Team Coordination</p>
             </div>
-            <button onclick="clearCurrentChat()" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
-              🗑️ Clear Chat
-            </button>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" id="headerAudioCallBtn" onclick="triggerContextualCall(false)" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition">
+                📞 Audio Call
+              </button>
+              <button type="button" id="headerVideoCallBtn" onclick="triggerContextualCall(true)" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 transition">
+                📹 Video Call
+              </button>
+              <button onclick="clearCurrentChat()" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+                🗑️ Clear Chat
+              </button>
+            </div>
           </div>
 
           <div id="chatMessagesBox" class="p-4 space-y-3 overflow-y-auto max-h-[360px] flex-1 bg-white"></div>
@@ -418,7 +495,6 @@
           </div>
         </div>
 
-        <!-- Attendance & Leave Legend -->
         <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-[11px]">
           <div class="flex flex-wrap items-center gap-3 font-semibold text-slate-600">
             <span class="font-extrabold text-slate-800">Attendance Codes:</span>
@@ -432,7 +508,6 @@
           <span class="text-[10px] text-slate-400">Select any day dropdown to mark Leave/Absent/Holiday</span>
         </div>
 
-        <!-- Attendance & Working Hours Table -->
         <div class="overflow-x-auto rounded-xl border border-slate-200">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
@@ -455,7 +530,6 @@
           </table>
         </div>
 
-        <!-- Weekly KPI Strip -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
             <div class="text-[11px] font-bold text-slate-500">Weekly Total Hours</div>
@@ -475,7 +549,6 @@
           </div>
         </div>
 
-        <!-- Category-Wise Mon-Sun Hours Matrix -->
         <div class="pt-1">
           <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2">Job Category Hours Grid (Mon–Sun)</h4>
           <div class="overflow-x-auto rounded-xl border border-slate-200">
@@ -566,6 +639,12 @@
     const DEFAULT_FIREBASE_URL = "https://er-roofing-tracker-default-rtdb.firebaseio.com";
     const ACTIVE_WINDOW_MS = 90 * 1000;
     const AWAY_WINDOW_MS = 10 * 60 * 1000;
+    const RTC_CONFIG = {
+      iceServers: [
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:stun1.l.google.com:19302" }
+      ]
+    };
 
     const JOB_CATEGORIES = [
       "Buildertrend Job Entry",
@@ -628,6 +707,16 @@
     let toastTimer = null;
     let lastAlertedMsgId = Number(localStorage.getItem("er_last_alert_msg_id") || 0);
     let lastSyncedAtTs = 0;
+
+    // WebRTC / Call Room State
+    let localStream = null;
+    let peerConnection = null;
+    let activeCallSession = null;
+    let pendingIncomingCall = null;
+    let callTimerInterval = null;
+    let callStartTs = 0;
+    let micMuted = false;
+    let camOff = false;
 
     function safeJsonParse(key, fallback) {
       try {
@@ -783,6 +872,7 @@
       presence: safeJsonParse("er_presence", {}),
       attendanceOverrides: safeJsonParse("er_attendance_overrides", {}),
       submittedWeeks: safeJsonParse("er_submitted_weeks", []),
+      callRoom: null,
       tsWeekOffset: 0,
       soundEnabled: localStorage.getItem("er_sound_enabled") !== "false",
       lastCycleKey: getCurrentDailyCycleKey(Date.now()),
@@ -872,6 +962,243 @@
       if (state.soundEnabled) {
         playLoudShortAlert();
       }
+    }
+
+    // Call & Group Meeting Signaling Functions
+    async function initLocalMedia(withVideo) {
+      if (localStream) {
+        localStream.getTracks().forEach(t => t.stop());
+      }
+      const constraints = {
+        audio: true,
+        video: withVideo ? { width: { ideal: 1280 }, height: { ideal: 720 } } : false
+      };
+      localStream = await navigator.mediaDevices.getUserMedia(constraints);
+      const localVid = document.getElementById("localCallVideo");
+      if (localVid) {
+        localVid.srcObject = localStream;
+      }
+      micMuted = false;
+      camOff = !withVideo;
+      updateCallMediaButtons();
+      return localStream;
+    }
+
+    function updateCallMediaButtons() {
+      const micBtn = document.getElementById("btnToggleMic");
+      const camBtn = document.getElementById("btnToggleCam");
+      if (micBtn) micBtn.textContent = micMuted ? "🔇 Mic OFF" : "🎤 Mic ON";
+      if (camBtn) camBtn.textContent = camOff ? "📷 Cam OFF" : "📹 Cam ON";
+    }
+
+    function toggleCallMic() {
+      if (!localStream) return;
+      micMuted = !micMuted;
+      localStream.getAudioTracks().forEach(t => { t.enabled = !micMuted; });
+      updateCallMediaButtons();
+    }
+
+    function toggleCallCam() {
+      if (!localStream) return;
+      camOff = !camOff;
+      localStream.getVideoTracks().forEach(t => { t.enabled = !camOff; });
+      updateCallMediaButtons();
+    }
+
+    async function shareScreenInCall() {
+      if (!navigator.mediaDevices?.getDisplayMedia) {
+        alert("Screen share is not supported in this browser.");
+        return;
+      }
+      try {
+        const displayStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+        const screenTrack = displayStream.getVideoTracks()[0];
+        if (localStream) {
+          const oldVid = localStream.getVideoTracks()[0];
+          if (oldVid) localStream.removeTrack(oldVid);
+          localStream.addTrack(screenTrack);
+          document.getElementById("localCallVideo").srcObject = localStream;
+        }
+        if (peerConnection) {
+          const sender = peerConnection.getSenders().find(s => s.track && s.track.kind === "video");
+          if (sender) sender.replaceTrack(screenTrack);
+        }
+        screenTrack.onended = () => {
+          showToast("Screen Share", "Screen sharing ended.");
+        };
+      } catch (e) {}
+    }
+
+    function showCallStage(title, statusText, remoteLabel) {
+      document.getElementById("callStagePanel").classList.remove("hidden");
+      document.getElementById("callStageTitle").textContent = title;
+      document.getElementById("callStageStatus").textContent = statusText;
+      document.getElementById("remoteParticipantLabel").textContent = remoteLabel || "Team Room";
+      callStartTs = Date.now();
+      clearInterval(callTimerInterval);
+      callTimerInterval = setInterval(() => {
+        const el = document.getElementById("callStageStatus");
+        if (el && activeCallSession) {
+          el.textContent = `Live • ${formatDuration(Date.now() - callStartTs)}`;
+        }
+      }, 1000);
+    }
+
+    async function startIndividualCall(targetName, withVideo) {
+      if (!state.currentUser) {
+        openProfileModal();
+        return;
+      }
+      if (!targetName || targetName === state.currentUser) return;
+
+      try {
+        await initLocalMedia(withVideo);
+        const roomId = "call_1v1_" + Date.now();
+        activeCallSession = {
+          id: roomId,
+          type: withVideo ? "video" : "audio",
+          isGroup: false,
+          caller: state.currentUser,
+          target: targetName,
+          status: "ringing",
+          updatedAt: Date.now()
+        };
+        state.callRoom = activeCallSession;
+
+        peerConnection = new RTCPeerConnection(RTC_CONFIG);
+        localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+        peerConnection.ontrack = (event) => {
+          const stream = event.streams[0];
+          if (withVideo) {
+            document.getElementById("remoteCallVideo").srcObject = stream;
+          } else {
+            document.getElementById("remoteCallAudio").srcObject = stream;
+          }
+        };
+
+        const offer = await peerConnection.createOffer();
+        await peerConnection.setLocalDescription(offer);
+        activeCallSession.offer = JSON.stringify(offer);
+        state.callRoom = activeCallSession;
+
+        switchTab("chat");
+        showCallStage(
+          `${withVideo ? "📹 Video Call" : "📞 Audio Call"} — ${targetName}`,
+          `Ringing ${targetName}...`,
+          targetName
+        );
+        saveLocal();
+      } catch (err) {
+        alert("Please allow Microphone/Camera permission in browser to place calls.");
+      }
+    }
+
+    async function startGroupCall(withVideo) {
+      if (!state.currentUser) {
+        openProfileModal();
+        return;
+      }
+      try {
+        await initLocalMedia(withVideo);
+        const roomId = "group_meet_" + Date.now();
+        activeCallSession = {
+          id: roomId,
+          type: withVideo ? "video" : "audio",
+          isGroup: true,
+          caller: state.currentUser,
+          target: "ALL_TEAM",
+          status: "active",
+          participants: [state.currentUser],
+          updatedAt: Date.now()
+        };
+        state.callRoom = activeCallSession;
+
+        switchTab("chat");
+        showCallStage(
+          `${withVideo ? "🎥 Team Video Meeting" : "👥 Team Group Call"} (Started by ${state.currentUser})`,
+          "Group room live — team members can join from banner",
+          "ER Roofing Team Room"
+        );
+        saveLocal();
+      } catch (err) {
+        alert("Please allow Microphone/Camera permission in browser to start group call/meeting.");
+      }
+    }
+
+    function triggerContextualCall(withVideo) {
+      if (state.activeDmTarget) {
+        startIndividualCall(state.activeDmTarget, withVideo);
+      } else {
+        startGroupCall(withVideo);
+      }
+    }
+
+    function handleIncomingCallSignal(room) {
+      if (!room || !state.currentUser || room.status === "ended") {
+        document.getElementById("incomingCallBanner").classList.add("hidden");
+        return;
+      }
+      if (room.caller === state.currentUser) return;
+      if (!room.isGroup && room.target !== state.currentUser) return;
+      if (activeCallSession && activeCallSession.id === room.id) return;
+      if (pendingIncomingCall && pendingIncomingCall.id === room.id) return;
+
+      pendingIncomingCall = room;
+      playLoudShortAlert();
+      document.getElementById("incomingCallTitle").textContent = room.isGroup
+        ? `${room.caller} started a ${room.type === "video" ? "Video Meeting" : "Group Call"}`
+        : `Incoming ${room.type === "video" ? "Video" : "Audio"} Call from ${room.caller}`;
+      document.getElementById("incomingCallSub").textContent = room.isGroup
+        ? "ER Roofing Team Room"
+        : `Direct call to ${state.currentUser}`;
+      document.getElementById("incomingCallBanner").classList.remove("hidden");
+    }
+
+    async function acceptIncomingCall() {
+      if (!pendingIncomingCall) return;
+      const incoming = pendingIncomingCall;
+      pendingIncomingCall = null;
+      document.getElementById("incomingCallBanner").classList.add("hidden");
+
+      try {
+        await initLocalMedia(incoming.type === "video");
+        activeCallSession = { ...incoming, status: "connected" };
+        state.callRoom = activeCallSession;
+        switchTab("chat");
+        showCallStage(
+          incoming.isGroup
+            ? `🎥 Team ${incoming.type === "video" ? "Video Meeting" : "Group Call"}`
+            : `${incoming.type === "video" ? "📹 Video Call" : "📞 Audio Call"} — ${incoming.caller}`,
+          "Connected",
+          incoming.caller
+        );
+        saveLocal();
+      } catch (err) {
+        alert("Please allow Microphone/Camera access to join the call.");
+      }
+    }
+
+    function declineIncomingCall() {
+      pendingIncomingCall = null;
+      document.getElementById("incomingCallBanner").classList.add("hidden");
+    }
+
+    function hangUpCall() {
+      clearInterval(callTimerInterval);
+      if (localStream) {
+        localStream.getTracks().forEach(t => t.stop());
+        localStream = null;
+      }
+      if (peerConnection) {
+        peerConnection.close();
+        peerConnection = null;
+      }
+      if (activeCallSession && activeCallSession.caller === state.currentUser) {
+        state.callRoom = { ...activeCallSession, status: "ended", updatedAt: Date.now() };
+      }
+      activeCallSession = null;
+      document.getElementById("callStagePanel").classList.add("hidden");
+      saveLocal();
     }
 
     function checkIncomingMessageAlerts(prevMessages, nextMessages) {
@@ -987,6 +1314,7 @@
             presence: state.presence,
             attendanceOverrides: state.attendanceOverrides,
             submittedWeeks: state.submittedWeeks,
+            callRoom: state.callRoom,
             updatedAt: Date.now()
           })
         });
@@ -1040,6 +1368,11 @@
               }
             }
             state.presence = mergedPresence;
+          }
+
+          if (data.callRoom) {
+            state.callRoom = data.callRoom;
+            handleIncomingCallSignal(data.callRoom);
           }
 
           checkIncomingMessageAlerts(prevMessages, state.messages);
@@ -1953,20 +2286,36 @@
         const pres = getMemberPresence(m.name, now);
 
         return `
-          <button
-            onclick="openDirectMessage('${escapeHtml(m.name)}')"
-            title="${escapeHtml(m.name)} (${escapeHtml(pres.label)})"
-            class="w-full text-left px-2.5 py-2 rounded-lg text-xs flex items-center justify-between transition ${isActive ? "bg-amber-400 text-[#2e1065] font-extrabold" : "text-slate-200 hover:bg-slate-800 font-semibold"}"
-          >
-            <span class="truncate flex items-center gap-1.5 min-w-0">
+          <div class="rounded-lg px-2 py-1.5 flex items-center justify-between gap-1 transition ${isActive ? "bg-amber-400 text-[#2e1065] font-extrabold" : "text-slate-200 hover:bg-slate-800 font-semibold"}">
+            <button
+              type="button"
+              onclick="openDirectMessage('${escapeHtml(m.name)}')"
+              title="${escapeHtml(m.name)} (${escapeHtml(pres.label)})"
+              class="text-left text-xs flex items-center gap-1.5 min-w-0 flex-1"
+            >
               <span class="w-2.5 h-2.5 rounded-full shrink-0 ${isActive ? "bg-[#2e1065]" : pres.dotClass}"></span>
               <span class="truncate">${escapeHtml(m.name)}</span>
-            </span>
-            <span class="flex items-center gap-1 shrink-0 ml-1">
-              <span class="text-[9px] opacity-75">${escapeHtml(pres.label)}</span>
               ${unreadInDm > 0 ? `<span class="text-[10px] px-1.5 py-0.2 rounded-full ${isActive ? "bg-[#2e1065] text-white" : "bg-amber-400 text-[#2e1065] font-extrabold"}">${unreadInDm}</span>` : ""}
-            </span>
-          </button>
+            </button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onclick="startIndividualCall('${escapeHtml(m.name)}', false)"
+                title="Audio Call ${escapeHtml(m.name)}"
+                class="text-[11px] px-1.5 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/40 text-emerald-300"
+              >
+                📞
+              </button>
+              <button
+                type="button"
+                onclick="startIndividualCall('${escapeHtml(m.name)}', true)"
+                title="Video Call ${escapeHtml(m.name)}"
+                class="text-[11px] px-1.5 py-0.5 rounded bg-indigo-500/20 hover:bg-indigo-500/40 text-indigo-300"
+              >
+                📹
+              </button>
+            </div>
+          </div>
         `;
       }).join("");
     }
