@@ -59,7 +59,7 @@
         </button>
         <button onclick="switchTab('chat')" id="tab-chat" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-purple-200 hover:text-white whitespace-nowrap flex items-center gap-1.5">
           Internal Team Chat & DMs
-          <span id="chatCountBadge" class="bg-amber-400 text-[#2e1065] text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
+          <span id="chatCountBadge" class="hidden bg-amber-400 text-[#2e1065] text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
         </button>
       </div>
     </div>
@@ -161,9 +161,14 @@
             <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Live Manager View (Janeth Ma'am)</span>
             <h3 class="text-base font-extrabold text-slate-900">Who's Working Right Now</h3>
           </div>
-          <button onclick="addNewMemberPrompt()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100">
-            + Add Team Member
-          </button>
+          <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-500">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>Available</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>Away</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-400 inline-block"></span>Offline</span>
+            <button onclick="addNewMemberPrompt()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100">
+              + Add Team Member
+            </button>
+          </div>
         </div>
         <div id="liveTeamGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
@@ -216,20 +221,26 @@
           <div>
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Team Channels</div>
             <div class="space-y-1">
-              <button onclick="switchChannel('general-ops')" id="ch-general-ops" class="ch-btn w-full text-left px-3 py-2 rounded-lg text-xs font-bold bg-purple-700 text-white">
-                # general-ops
+              <button onclick="switchChannel('general-ops')" id="ch-general-ops" class="ch-btn w-full text-left px-3 py-2 rounded-lg text-xs font-bold bg-purple-700 text-white flex items-center justify-between">
+                <span># general-ops</span>
+                <span id="badge-general-ops" class="hidden text-[10px] px-1.5 py-0.2 rounded-full bg-amber-400 text-[#2e1065] font-extrabold">0</span>
               </button>
-              <button onclick="switchChannel('atlanta-field')" id="ch-atlanta-field" class="ch-btn w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800">
-                # atlanta-field
+              <button onclick="switchChannel('atlanta-field')" id="ch-atlanta-field" class="ch-btn w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 flex items-center justify-between">
+                <span># atlanta-field</span>
+                <span id="badge-atlanta-field" class="hidden text-[10px] px-1.5 py-0.2 rounded-full bg-amber-400 text-[#2e1065] font-extrabold">0</span>
               </button>
-              <button onclick="switchChannel('hyd-coordination')" id="ch-hyd-coordination" class="ch-btn w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800">
-                # hyd-coordination
+              <button onclick="switchChannel('hyd-coordination')" id="ch-hyd-coordination" class="ch-btn w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 flex items-center justify-between">
+                <span># hyd-coordination</span>
+                <span id="badge-hyd-coordination" class="hidden text-[10px] px-1.5 py-0.2 rounded-full bg-amber-400 text-[#2e1065] font-extrabold">0</span>
               </button>
             </div>
           </div>
 
           <div class="border-t border-slate-800 pt-3 flex-1 flex flex-col min-h-0">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-2">Direct Messages (DM)</div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Direct Messages (DM)</span>
+              <span class="text-[10px] text-slate-400">🟢 Avail • 🟡 Away • ⚫ Off</span>
+            </div>
             <input
               id="dmSearchInput"
               type="text"
@@ -317,6 +328,8 @@
 
   <script>
     const DEFAULT_FIREBASE_URL = "https://er-roofing-tracker-default-rtdb.firebaseio.com";
+    const ACTIVE_WINDOW_MS = 90 * 1000;   // 90 sec => Available (Green)
+    const AWAY_WINDOW_MS = 10 * 60 * 1000; // 10 min => Away (Yellow), beyond => Offline (Grey)
 
     const DEFAULT_TEAM = [
       { name: "Akshay", role: "Operations & Digital Specialist", location: "Hyderabad (IST)" },
@@ -415,11 +428,14 @@
       currentUser: localStorage.getItem("er_current_user") || "",
       logs: safeJsonParse("er_logs", []),
       messages: safeJsonParse("er_chat", [
-        { id: 1, channel: "general-ops", sender: "Janeth Carrillo", text: "Welcome team! Please log tasks here so we can track live progress.", time: "09:00 AM" }
+        { id: 1, channel: "general-ops", sender: "Janeth Carrillo", text: "Welcome team! Please log tasks here so we can track live progress.", time: "09:00 AM", seenBy: ["Janeth Carrillo"] }
       ]),
       deletedMessageIds: safeJsonParse("er_deleted_msg_ids", []),
+      presence: safeJsonParse("er_presence", {}),
+      activeTab: "live",
       activeChannel: "general-ops",
       activeDmTarget: "",
+      lastInteractionTs: Date.now(),
       firebaseUrl: localStorage.getItem("er_firebase_url") || DEFAULT_FIREBASE_URL,
       sheetsWebhook: localStorage.getItem("er_sheets_webhook") || ""
     };
@@ -432,12 +448,73 @@
         .replace(/"/g, "&quot;");
     }
 
+    function getMemberPresence(memberName, nowTs = Date.now()) {
+      if (memberName === state.currentUser && !document.hidden) {
+        const idleMs = nowTs - Number(state.lastInteractionTs || nowTs);
+        const activeLog = state.logs.find(l => l.employee === memberName && l.status === "In Progress");
+        if (activeLog && activeLog.isPaused) {
+          return { key: "away", label: "Away", dotClass: "bg-amber-400", pillClass: "bg-amber-100 text-amber-800" };
+        }
+        if (idleMs > ACTIVE_WINDOW_MS) {
+          return { key: "away", label: "Away", dotClass: "bg-amber-400", pillClass: "bg-amber-100 text-amber-800" };
+        }
+        return { key: "available", label: "Available", dotClass: "bg-emerald-500", pillClass: "bg-emerald-100 text-emerald-800" };
+      }
+
+      const rec = state.presence[memberName];
+      if (!rec || !rec.lastSeen) {
+        return { key: "offline", label: "Offline", dotClass: "bg-slate-400", pillClass: "bg-slate-100 text-slate-600" };
+      }
+      const age = nowTs - Number(rec.lastSeen);
+      if (rec.status === "away" && age <= AWAY_WINDOW_MS) {
+        return { key: "away", label: "Away", dotClass: "bg-amber-400", pillClass: "bg-amber-100 text-amber-800" };
+      }
+      if (age <= ACTIVE_WINDOW_MS) {
+        return { key: "available", label: "Available", dotClass: "bg-emerald-500", pillClass: "bg-emerald-100 text-emerald-800" };
+      }
+      if (age <= AWAY_WINDOW_MS) {
+        return { key: "away", label: "Away", dotClass: "bg-amber-400", pillClass: "bg-amber-100 text-amber-800" };
+      }
+      return { key: "offline", label: "Offline", dotClass: "bg-slate-400", pillClass: "bg-slate-100 text-slate-600" };
+    }
+
+    function recordMyPresence(forceStatus) {
+      if (!state.currentUser) return;
+      const now = Date.now();
+      const idleMs = now - Number(state.lastInteractionTs || now);
+      let status = forceStatus || "available";
+      if (!forceStatus && (document.hidden || idleMs > ACTIVE_WINDOW_MS)) {
+        status = "away";
+      }
+      state.presence[state.currentUser] = {
+        status: status,
+        lastSeen: now
+      };
+      localStorage.setItem("er_presence", JSON.stringify(state.presence));
+    }
+
+    function markCurrentChannelAsSeen() {
+      if (!state.currentUser) return false;
+      let changed = false;
+      state.messages.forEach(m => {
+        if (m.channel === state.activeChannel) {
+          if (!Array.isArray(m.seenBy)) m.seenBy = [m.sender];
+          if (!m.seenBy.includes(state.currentUser)) {
+            m.seenBy.push(state.currentUser);
+            changed = true;
+          }
+        }
+      });
+      return changed;
+    }
+
     function saveLocal() {
       localStorage.setItem("er_team", JSON.stringify(state.team));
       localStorage.setItem("er_current_user", state.currentUser);
       localStorage.setItem("er_logs", JSON.stringify(state.logs));
       localStorage.setItem("er_chat", JSON.stringify(state.messages));
       localStorage.setItem("er_deleted_msg_ids", JSON.stringify(state.deletedMessageIds));
+      localStorage.setItem("er_presence", JSON.stringify(state.presence));
       pushToCloud();
     }
 
@@ -453,6 +530,7 @@
             logs: state.logs,
             messages: state.messages,
             deletedMessageIds: state.deletedMessageIds,
+            presence: state.presence,
             updatedAt: Date.now()
           })
         });
@@ -476,13 +554,37 @@
             state.deletedMessageIds = Array.from(mergedDel).slice(-500);
           }
           if (Array.isArray(data.messages)) {
-            state.messages = data.messages.filter(m => !state.deletedMessageIds.includes(m.id));
+            state.messages = data.messages
+              .filter(m => !state.deletedMessageIds.includes(m.id))
+              .map(m => ({ ...m, seenBy: Array.isArray(m.seenBy) ? m.seenBy : [m.sender] }));
           }
+          if (data.presence && typeof data.presence === "object") {
+            const mergedPresence = { ...data.presence };
+            if (state.currentUser && state.presence[state.currentUser]) {
+              const myLocal = state.presence[state.currentUser];
+              const myCloud = mergedPresence[state.currentUser];
+              if (!myCloud || Number(myLocal.lastSeen || 0) >= Number(myCloud.lastSeen || 0)) {
+                mergedPresence[state.currentUser] = myLocal;
+              }
+            }
+            state.presence = mergedPresence;
+          }
+
+          let seenChanged = false;
+          if (state.activeTab === "chat" && !document.hidden) {
+            seenChanged = markCurrentChannelAsSeen();
+          }
+
           localStorage.setItem("er_team", JSON.stringify(state.team));
           localStorage.setItem("er_logs", JSON.stringify(state.logs));
           localStorage.setItem("er_chat", JSON.stringify(state.messages));
           localStorage.setItem("er_deleted_msg_ids", JSON.stringify(state.deletedMessageIds));
+          localStorage.setItem("er_presence", JSON.stringify(state.presence));
+
           renderAll();
+          if (seenChanged) {
+            pushToCloud();
+          }
         }
         updateSyncBadge(true);
       } catch (err) {
@@ -611,6 +713,7 @@
       });
 
       document.getElementById("descInput").value = "";
+      recordMyPresence("available");
       saveLocal();
       renderAll();
     }
@@ -621,21 +724,21 @@
       const now = Date.now();
 
       if (!activeLog.isPaused) {
-        // Pause now
         if (activeLog.runStartedTs) {
           activeLog.accumulatedActiveMs = Number(activeLog.accumulatedActiveMs || 0) + Math.max(0, now - Number(activeLog.runStartedTs));
         }
         activeLog.runStartedTs = null;
         activeLog.isPaused = true;
         activeLog.pausedAtTs = now;
+        recordMyPresence("away");
       } else {
-        // Resume now
         if (activeLog.pausedAtTs) {
           activeLog.totalPausedMs = Number(activeLog.totalPausedMs || 0) + Math.max(0, now - Number(activeLog.pausedAtTs));
         }
         activeLog.pausedAtTs = null;
         activeLog.isPaused = false;
         activeLog.runStartedTs = now;
+        recordMyPresence("available");
       }
 
       saveLocal();
@@ -673,6 +776,7 @@
         }).catch(() => {});
       }
 
+      recordMyPresence("available");
       saveLocal();
       renderAll();
     }
@@ -706,6 +810,7 @@
         const completed = state.logs.filter(l => l.employee === member.name && l.status === "Completed");
         const avgAht = completed.length ? (completed.reduce((s, x) => s + (x.ahtMins || 0), 0) / completed.length).toFixed(2) : "0.00";
         const theme = active ? getTaskTheme(active.task) : null;
+        const pres = getMemberPresence(member.name, now);
 
         let badgeClass = "bg-slate-200 text-slate-600";
         let badgeText = "IDLE";
@@ -723,8 +828,12 @@
           <div class="rounded-xl border ${active ? theme.cardClass : "border-slate-200 bg-slate-50"} p-3.5 flex flex-col justify-between gap-2">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <div class="font-extrabold text-sm text-slate-900">${escapeHtml(member.name)}</div>
-                <div class="text-[11px] text-slate-500">${escapeHtml(member.location)}</div>
+                <div class="font-extrabold text-sm text-slate-900 flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full ${pres.dotClass} inline-block shrink-0" title="${escapeHtml(pres.label)}"></span>
+                  <span>${escapeHtml(member.name)}</span>
+                  <span class="text-[10px] font-bold px-1.5 py-0.2 rounded-full ${pres.pillClass}">${escapeHtml(pres.label)}</span>
+                </div>
+                <div class="text-[11px] text-slate-500 pl-4">${escapeHtml(member.location)}</div>
               </div>
               <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${badgeClass}">
                 ${badgeText}
@@ -805,7 +914,45 @@
       }).join("");
     }
 
+    function isUnreadForMe(msg) {
+      if (!state.currentUser) return false;
+      if (msg.sender === state.currentUser) return false;
+      const seenList = Array.isArray(msg.seenBy) ? msg.seenBy : [];
+      if (seenList.includes(state.currentUser)) return false;
+      if (String(msg.channel).startsWith("dm__")) {
+        return String(msg.channel).split("__").includes(state.currentUser);
+      }
+      return true;
+    }
+
+    function updateUnreadBadges() {
+      const badgeEl = document.getElementById("chatCountBadge");
+      const totalUnread = state.messages.filter(m => isUnreadForMe(m)).length;
+
+      if (totalUnread > 0) {
+        badgeEl.textContent = totalUnread;
+        badgeEl.classList.remove("hidden");
+      } else {
+        badgeEl.textContent = "0";
+        badgeEl.classList.add("hidden");
+      }
+
+      ["general-ops", "atlanta-field", "hyd-coordination"].forEach(ch => {
+        const chBadge = document.getElementById("badge-" + ch);
+        if (!chBadge) return;
+        const chUnread = state.messages.filter(m => m.channel === ch && isUnreadForMe(m)).length;
+        if (chUnread > 0) {
+          chBadge.textContent = chUnread;
+          chBadge.classList.remove("hidden");
+        } else {
+          chBadge.textContent = "0";
+          chBadge.classList.add("hidden");
+        }
+      });
+    }
+
     function renderDmSidebar() {
+      const now = Date.now();
       const container = document.getElementById("dmUserList");
       if (!container) return;
       const query = (document.getElementById("dmSearchInput")?.value || "").trim().toLowerCase();
@@ -824,18 +971,24 @@
 
       container.innerHTML = candidates.map(m => {
         const dmCh = getDmChannelId(me || "Akshay", m.name);
-        const count = state.messages.filter(msg => msg.channel === dmCh).length;
+        const unreadInDm = state.messages.filter(msg => msg.channel === dmCh && isUnreadForMe(msg)).length;
         const isActive = state.activeChannel === dmCh;
+        const pres = getMemberPresence(m.name, now);
+
         return `
           <button
             onclick="openDirectMessage('${escapeHtml(m.name)}')"
+            title="${escapeHtml(m.name)} (${escapeHtml(pres.label)})"
             class="w-full text-left px-2.5 py-2 rounded-lg text-xs flex items-center justify-between transition ${isActive ? "bg-amber-400 text-[#2e1065] font-extrabold" : "text-slate-200 hover:bg-slate-800 font-semibold"}"
           >
-            <span class="truncate flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full ${isActive ? "bg-[#2e1065]" : "bg-emerald-400"}"></span>
-              ${escapeHtml(m.name)}
+            <span class="truncate flex items-center gap-1.5 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0 ${isActive ? "bg-[#2e1065]" : pres.dotClass}"></span>
+              <span class="truncate">${escapeHtml(m.name)}</span>
             </span>
-            ${count > 0 ? `<span class="text-[10px] px-1.5 py-0.2 rounded-full ${isActive ? "bg-[#2e1065] text-white" : "bg-slate-700 text-amber-300"}">${count}</span>` : ""}
+            <span class="flex items-center gap-1 shrink-0 ml-1">
+              <span class="text-[9px] opacity-75">${escapeHtml(pres.label)}</span>
+              ${unreadInDm > 0 ? `<span class="text-[10px] px-1.5 py-0.2 rounded-full ${isActive ? "bg-[#2e1065] text-white" : "bg-amber-400 text-[#2e1065] font-extrabold"}">${unreadInDm}</span>` : ""}
+            </span>
           </button>
         `;
       }).join("");
@@ -854,10 +1007,13 @@
         b.classList.add("text-slate-300", "font-semibold");
       });
 
+      const pres = getMemberPresence(targetName, Date.now());
       document.getElementById("activeChannelTitle").textContent = "💬 Direct Message — " + targetName;
-      document.getElementById("activeChannelSubtitle").textContent = `Private 1-on-1 chat between ${state.currentUser} & ${targetName}`;
+      document.getElementById("activeChannelSubtitle").textContent = `${pres.label} • Private 1-on-1 chat between ${state.currentUser} & ${targetName}`;
       document.getElementById("chatInput").placeholder = `Message ${targetName}...`;
 
+      const seenChanged = markCurrentChannelAsSeen();
+      if (seenChanged) saveLocal();
       renderDmSidebar();
       renderChat();
     }
@@ -866,20 +1022,37 @@
       const box = document.getElementById("chatMessagesBox");
       const msgs = state.messages.filter(m => m.channel === state.activeChannel);
 
-      const visibleCount = state.messages.filter(m => {
-        if (!String(m.channel).startsWith("dm__")) return true;
-        if (!state.currentUser) return false;
-        return String(m.channel).split("__").includes(state.currentUser);
-      }).length;
-      document.getElementById("chatCountBadge").textContent = visibleCount;
+      updateUnreadBadges();
 
       if (!msgs.length) {
         box.innerHTML = `<div class="text-center text-xs text-slate-400 py-10">No messages here yet. Say hello! 👋</div>`;
         return;
       }
 
+      const otherParticipants = String(state.activeChannel).startsWith("dm__")
+        ? String(state.activeChannel).split("__").slice(1).filter(u => u !== state.currentUser)
+        : state.team.map(m => m.name).filter(u => u !== state.currentUser);
+
       box.innerHTML = msgs.map(m => {
         const isMe = m.sender === state.currentUser;
+        const seenList = Array.isArray(m.seenBy) ? m.seenBy : [];
+        const seenByOthers = seenList.filter(u => u !== m.sender);
+        const isSeen = seenByOthers.length > 0;
+
+        let seenLabel = "";
+        if (isMe) {
+          if (String(state.activeChannel).startsWith("dm__")) {
+            const targetSeen = otherParticipants.some(u => seenList.includes(u));
+            seenLabel = targetSeen
+              ? `<span class="text-sky-600 font-bold" title="Seen by ${escapeHtml(seenByOthers.join(", "))}">✓✓ Seen</span>`
+              : `<span class="text-slate-400">✓ Sent</span>`;
+          } else {
+            seenLabel = isSeen
+              ? `<span class="text-sky-600 font-bold" title="Seen by ${escapeHtml(seenByOthers.join(", "))}">✓✓ Seen (${seenByOthers.length})</span>`
+              : `<span class="text-slate-400">✓ Sent</span>`;
+          }
+        }
+
         return `
           <div class="flex flex-col ${isMe ? "items-end" : "items-start"}">
             <div class="flex items-center gap-2 text-[10px] text-slate-400 mb-0.5">
@@ -895,6 +1068,7 @@
             <div class="max-w-[80%] rounded-2xl px-3.5 py-2 text-xs sm:text-sm break-words ${isMe ? "bg-[#2e1065] text-white" : "bg-slate-100 text-slate-800"}">
               ${escapeHtml(m.text)}
             </div>
+            ${isMe ? `<div class="text-[10px] mt-0.5 pr-1">${seenLabel}</div>` : ""}
           </div>
         `;
       }).join("");
@@ -971,10 +1145,12 @@
         sender: state.currentUser,
         recipient: state.activeDmTarget || "",
         text: text,
-        time: nowStr
+        time: nowStr,
+        seenBy: [state.currentUser]
       });
       input.value = "";
       toggleEmojiPicker(false);
+      recordMyPresence("available");
       saveLocal();
       renderDmSidebar();
       renderChat();
@@ -996,11 +1172,15 @@
         activeBtn.classList.add("bg-purple-700", "text-white", "font-bold");
         activeBtn.classList.remove("text-slate-300", "font-semibold");
       }
+
+      const seenChanged = markCurrentChannelAsSeen();
+      if (seenChanged) saveLocal();
       renderDmSidebar();
       renderChat();
     }
 
     function switchTab(tab) {
+      state.activeTab = tab;
       ["live", "logs", "chat"].forEach(t => {
         document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById("tab-" + t);
@@ -1012,6 +1192,13 @@
           btn.classList.add("border-transparent", "text-purple-200");
         }
       });
+
+      if (tab === "chat" && !document.hidden) {
+        const seenChanged = markCurrentChannelAsSeen();
+        if (seenChanged) saveLocal();
+        renderDmSidebar();
+        renderChat();
+      }
     }
 
     function selectProfile(name) {
@@ -1023,6 +1210,10 @@
           state.activeChannel = getDmChannelId(name, state.activeDmTarget);
         }
       }
+      if (state.activeTab === "chat" && !document.hidden) {
+        markCurrentChannelAsSeen();
+      }
+      recordMyPresence("available");
       saveLocal();
       document.getElementById("profileModal").classList.add("hidden");
       renderAll();
@@ -1038,6 +1229,10 @@
           state.activeChannel = getDmChannelId(name, state.activeDmTarget);
         }
       }
+      if (state.activeTab === "chat" && !document.hidden) {
+        markCurrentChannelAsSeen();
+      }
+      recordMyPresence("available");
       saveLocal();
       renderAll();
     }
@@ -1122,17 +1317,57 @@
       renderChat();
     }
 
+    // Activity & Presence Listeners
+    ["mousemove", "keydown", "click", "scroll", "touchstart"].forEach(ev => {
+      window.addEventListener(ev, () => {
+        state.lastInteractionTs = Date.now();
+      }, { passive: true });
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        state.lastInteractionTs = Date.now();
+        recordMyPresence("available");
+        if (state.activeTab === "chat") {
+          const seenChanged = markCurrentChannelAsSeen();
+          if (seenChanged) saveLocal();
+        }
+        renderLiveBoard();
+        renderDmSidebar();
+        renderChat();
+        pushToCloud();
+      } else {
+        recordMyPresence("away");
+        pushToCloud();
+      }
+    });
+
     // Boot
     if (state.currentUser) {
       document.getElementById("profileModal").classList.add("hidden");
+      recordMyPresence("available");
     }
     renderEmojiGrid();
     updateSyncBadge(Boolean(state.firebaseUrl));
     renderAll();
     updateClocks();
     pullFromCloud();
+
     setInterval(updateClocks, 1000);
-    setInterval(pullFromCloud, 5000);
+    setInterval(() => {
+      if (state.currentUser) {
+        recordMyPresence();
+        renderLiveBoard();
+        renderDmSidebar();
+      }
+    }, 5000);
+    setInterval(() => {
+      if (state.currentUser) {
+        recordMyPresence();
+        pushToCloud();
+      }
+      pullFromCloud();
+    }, 8000);
   </script>
 </body>
 </html>
