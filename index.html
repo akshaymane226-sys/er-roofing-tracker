@@ -7,7 +7,12 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #eef2f6;
+      background-image: radial-gradient(circle at top left, rgba(15, 23, 42, 0.045), transparent 48%),
+                        radial-gradient(circle at bottom right, rgba(13, 148, 136, 0.05), transparent 45%);
+    }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
@@ -16,28 +21,28 @@
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
   <!-- Toast / Alert Banner -->
-  <div id="toastBanner" class="hidden fixed top-20 right-4 z-50 max-w-sm w-full bg-slate-900 text-white border-l-4 border-amber-400 rounded-xl shadow-2xl p-3.5 flex items-start justify-between gap-3">
+  <div id="toastBanner" class="hidden fixed top-20 right-4 z-50 max-w-sm w-full bg-slate-900 text-white border-l-4 border-teal-400 rounded-xl shadow-2xl p-3.5 flex items-start justify-between gap-3">
     <div class="min-w-0">
-      <div id="toastTitle" class="text-xs font-extrabold text-amber-300 truncate">New Message</div>
+      <div id="toastTitle" class="text-xs font-extrabold text-teal-300 truncate">New Message</div>
       <div id="toastBody" class="text-xs text-slate-200 mt-0.5 break-words"></div>
     </div>
     <button onclick="hideToast()" class="text-slate-400 hover:text-white text-xs font-bold shrink-0">✕</button>
   </div>
 
   <!-- Header -->
-  <header id="mainHeader" class="bg-[#2e1065] text-white shadow-lg sticky top-0 z-30 transition-colors">
+  <header id="mainHeader" class="bg-[#0f172a] text-white shadow-lg sticky top-0 z-30 transition-colors">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div id="brandBadge" class="w-10 h-10 rounded-xl bg-amber-400 text-[#2e1065] flex items-center justify-center font-extrabold text-lg shadow transition-colors">ER</div>
+        <div id="brandBadge" class="w-10 h-10 rounded-xl bg-teal-400 text-slate-950 flex items-center justify-center font-extrabold text-lg shadow transition-colors">ER</div>
         <div>
           <h1 class="text-sm sm:text-base font-extrabold tracking-wide uppercase">ER Roofing Specialist</h1>
-          <p id="brandSubtitle" class="text-[11px] text-purple-200">Live Team Time & Motion (AHT) Command Center</p>
+          <p id="brandSubtitle" class="text-[11px] text-teal-200">Live Team Time & Motion (AHT) Command Center</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3 text-xs">
         <div class="bg-white/10 border border-white/15 rounded-lg px-2.5 py-1.5">
-          <div id="clockIstLabel" class="text-[10px] uppercase tracking-wider text-purple-200">Hyderabad (IST)</div>
+          <div id="clockIstLabel" class="text-[10px] uppercase tracking-wider text-teal-200">Hyderabad (IST)</div>
           <div id="clockIST" class="font-bold tabular-nums text-white">--:--:--</div>
         </div>
         <div class="bg-white/10 border border-white/15 rounded-lg px-2.5 py-1.5">
@@ -47,8 +52,8 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <button id="themeToggleBtn" onclick="toggleColorTheme()" title="Switch Between Royal Purple & MNC Slate-Teal" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15 hover:bg-white/20 transition">
-          🎨 MNC Theme
+        <button id="themeToggleBtn" onclick="toggleColorTheme()" title="Switch Between MNC Slate-Teal & Royal Purple" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15 hover:bg-white/20 transition">
+          🎨 Purple Theme
         </button>
         <button id="soundToggleBtn" onclick="toggleSoundAlert()" title="Toggle Message Alert Sound" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15 hover:bg-white/20 transition">
           🔔 Alert ON
@@ -57,27 +62,27 @@
           <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
           <span id="syncLabel">Cloud Live Synced</span>
         </button>
-        <button onclick="openProfileModal()" class="flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg bg-white text-[#2e1065] hover:bg-purple-50 transition shadow-sm">
+        <button onclick="openProfileModal()" class="flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg bg-white text-slate-900 hover:bg-slate-100 transition shadow-sm">
           <span id="headerUserBadge">Select Profile</span>
           <span class="text-[10px] text-slate-500">▼</span>
         </button>
       </div>
     </div>
 
-    <div id="subNavBar" class="bg-[#1e0a45] border-t border-white/10 transition-colors">
+    <div id="subNavBar" class="bg-[#1e293b] border-t border-white/10 transition-colors">
       <div class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto">
-        <button onclick="switchTab('live')" id="tab-live" class="tab-btn px-4 py-2.5 text-xs font-bold border-b-2 border-amber-400 text-white whitespace-nowrap">
+        <button onclick="switchTab('live')" id="tab-live" class="tab-btn px-4 py-2.5 text-xs font-bold border-b-2 border-teal-400 text-white whitespace-nowrap">
           Live Tracker & Team View
         </button>
-        <button onclick="switchTab('timesheet')" id="tab-timesheet" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-purple-200 hover:text-white whitespace-nowrap">
+        <button onclick="switchTab('timesheet')" id="tab-timesheet" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">
           Timesheet
         </button>
-        <button onclick="switchTab('logs')" id="tab-logs" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-purple-200 hover:text-white whitespace-nowrap">
+        <button onclick="switchTab('logs')" id="tab-logs" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">
           Activity Logs & Export (<span id="logCountBadge">0</span>)
         </button>
-        <button onclick="switchTab('chat')" id="tab-chat" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-purple-200 hover:text-white whitespace-nowrap flex items-center gap-1.5">
+        <button onclick="switchTab('chat')" id="tab-chat" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-1.5">
           Internal Team Chat & DMs
-          <span id="chatCountBadge" class="hidden bg-amber-400 text-[#2e1065] text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
+          <span id="chatCountBadge" class="hidden bg-teal-400 text-slate-950 text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
         </button>
       </div>
     </div>
@@ -88,10 +93,10 @@
 
     <!-- TAB 1: LIVE TRACKER -->
     <section id="view-live" class="space-y-5">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
           <div>
-            <span id="wsLabel" class="text-[11px] font-bold uppercase tracking-wider text-purple-700">Your Workstation</span>
+            <span id="wsLabel" class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Your Workstation</span>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Active Task Timer</h2>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
@@ -113,12 +118,12 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Active User</label>
-            <select id="userSelect" onchange="handleUserChange()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600"></select>
+            <select id="userSelect" onchange="handleUserChange()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
           </div>
 
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Task / Job Category</label>
-            <select id="taskSelect" onchange="handleTaskChange()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600">
+            <select id="taskSelect" onchange="handleTaskChange()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600">
               <option value="Buildertrend Job Entry">Buildertrend Job Entry</option>
               <option value="CompanyCam Photo Upload">CompanyCam Photo Upload</option>
               <option value="CompanyCam Report">CompanyCam Report</option>
@@ -141,7 +146,7 @@
 
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Job Ref / Description (Live Sync)</label>
-            <input id="descInput" type="text" oninput="handleLiveDescriptionInput()" onkeydown="handleDescKeydown(event)" placeholder="e.g., Job #1042 - Smith Roof" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600" />
+            <input id="descInput" type="text" oninput="handleLiveDescriptionInput()" onkeydown="handleDescKeydown(event)" placeholder="e.g., Job #1042 - Smith Roof" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600" />
           </div>
 
           <div class="flex items-end gap-1.5 sm:gap-2">
@@ -160,37 +165,37 @@
 
       <!-- KPIs Row 1 -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
           <div class="text-xs font-semibold text-slate-500">Today's Logs (IST/EST)</div>
           <div id="kpiTotal" class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">0</div>
           <div id="kpiAllTimeTotalSub" class="text-[11px] text-slate-400 mt-0.5 tabular-nums">All-time logs: 0</div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
           <div class="text-xs font-semibold text-slate-500">Completed Today</div>
           <div id="kpiCompleted" class="text-2xl font-extrabold text-emerald-600 mt-1 tabular-nums">0</div>
           <div id="kpiAllTimeCompletedSub" class="text-[11px] text-slate-400 mt-0.5 tabular-nums">All-time completed: 0</div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
           <div class="text-xs font-semibold text-slate-500">In Progress / Paused</div>
           <div id="kpiInProgress" class="text-2xl font-extrabold text-amber-600 mt-1 tabular-nums">0</div>
           <div class="text-[11px] text-slate-400 mt-0.5">Active timers right now</div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
           <div class="text-xs font-semibold text-slate-500">Overall AHT (All-Time)</div>
-          <div id="kpiAht" class="text-2xl font-extrabold text-purple-700 mt-1 tabular-nums">0.00</div>
+          <div id="kpiAht" class="text-2xl font-extrabold text-teal-700 mt-1 tabular-nums">0.00</div>
           <div class="text-[11px] text-slate-400 mt-0.5">Mins across all completed logs</div>
         </div>
       </div>
 
       <!-- KPIs Row 2 -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <div class="bg-white rounded-2xl p-4 border border-indigo-200 shadow-sm flex items-center justify-between gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex items-center justify-between gap-3">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-xs font-bold text-indigo-800">Today's Overall AHT (Mins)</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Resets Daily IST & EST</span>
+              <span class="text-xs font-bold text-slate-800">Today's Overall AHT (Mins)</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">Resets Daily IST & EST</span>
             </div>
-            <div id="kpiTodayAht" class="text-2xl font-extrabold text-indigo-700 mt-1 tabular-nums">0.00</div>
+            <div id="kpiTodayAht" class="text-2xl font-extrabold text-teal-700 mt-1 tabular-nums">0.00</div>
             <div id="kpiTodayWindowSub" class="text-[11px] text-slate-400 mt-0.5">Today's completed tasks: 0</div>
           </div>
           <div class="text-right text-[10px] text-slate-500 bg-slate-50 px-2.5 py-2 rounded-xl border border-slate-200/80 shrink-0">
@@ -199,10 +204,10 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-sm flex items-center justify-between gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-xs font-bold text-emerald-800">Most Productive Job Today</span>
+              <span class="text-xs font-bold text-slate-800">Most Productive Job Today</span>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">All 17 Jobs</span>
             </div>
             <div id="kpiTopJobName" class="text-base font-extrabold text-slate-900 mt-1 truncate">No tasks logged today yet</div>
@@ -213,7 +218,7 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-800">Today's Time Breakdown</span>
             <span class="text-[10px] font-semibold text-slate-400">IST & EST Today</span>
@@ -236,7 +241,7 @@
       </div>
 
       <!-- Live Team Grid -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
             <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Live Manager View (Janeth Ma'am)</span>
@@ -246,10 +251,10 @@
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>Available</span>
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>Away</span>
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-400 inline-block"></span>Offline</span>
-            <button onclick="openEodModal()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100">
+            <button onclick="openEodModal()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 border border-slate-200 hover:bg-slate-200">
               📋 EOD Summary
             </button>
-            <button onclick="addNewMemberPrompt()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100">
+            <button onclick="addNewMemberPrompt()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100">
               + Add Team Member
             </button>
           </div>
@@ -260,12 +265,11 @@
 
     <!-- TAB 2: MNC CORPORATE TIMESHEET & ATTENDANCE -->
     <section id="view-timesheet" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
-        <!-- MNC Top Controls Bar -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#2e1065]">MNC Timecard & Attendance</span>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">MNC Timecard & Attendance</span>
               <span id="tsStatusBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
                 ● Draft / Open
               </span>
@@ -304,14 +308,14 @@
             <span><strong class="text-amber-700">SL</strong> = Sick Leave</span>
             <span><strong class="text-purple-700">HO</strong> = Holiday</span>
           </div>
-          <span class="text-[10px] text-slate-400">Click any day dropdown in attendance table to mark Leave/Absent/Holiday</span>
+          <span class="text-[10px] text-slate-400">Select any day dropdown to mark Leave/Absent/Holiday</span>
         </div>
 
-        <!-- Attendance & Working Hours Table (Primary MNC Timecard View) -->
+        <!-- Attendance & Working Hours Table -->
         <div class="overflow-x-auto rounded-xl border border-slate-200">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
-              <tr id="tsAttendanceHeaderRow" class="bg-[#2e1065] text-white uppercase tracking-wider">
+              <tr id="tsAttendanceHeaderRow" class="bg-[#0f172a] text-white uppercase tracking-wider">
                 <th class="py-2.5 px-3 min-w-[165px]">Employee</th>
                 <th class="py-2 px-2 text-center">Mon</th>
                 <th class="py-2 px-2 text-center">Tue</th>
@@ -344,9 +348,9 @@
             <div class="text-[11px] font-bold text-rose-700">Meeting / Break</div>
             <div id="tsWeekNonWorkHours" class="text-xl font-extrabold text-rose-900 tabular-nums mt-0.5">00:00:00</div>
           </div>
-          <div class="rounded-xl bg-purple-50 border border-purple-200 p-3.5">
-            <div class="text-[11px] font-bold text-purple-700">Weekly Avg AHT</div>
-            <div id="tsWeekAvgAht" class="text-xl font-extrabold text-purple-900 tabular-nums mt-0.5">0.00m</div>
+          <div class="rounded-xl bg-teal-50 border border-teal-200 p-3.5">
+            <div class="text-[11px] font-bold text-teal-800">Weekly Avg AHT</div>
+            <div id="tsWeekAvgAht" class="text-xl font-extrabold text-teal-950 tabular-nums mt-0.5">0.00m</div>
           </div>
         </div>
 
@@ -379,7 +383,7 @@
 
     <!-- TAB 3: ACTIVITY LOGS -->
     <section id="view-logs" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h3 class="text-base font-extrabold text-slate-900">Detailed Time & Motion Logs</h3>
@@ -397,10 +401,10 @@
             <button onclick="resetLogFilters()" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">
               Reset
             </button>
-            <button onclick="exportCSV()" class="bg-[#2e1065] hover:bg-purple-900 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow-sm">
+            <button onclick="exportCSV()" class="bg-[#0f172a] hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow-sm">
               ⬇ Export CSV
             </button>
-            <button onclick="exportJsonSnapshot()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-lg shadow-sm">
+            <button onclick="exportJsonSnapshot()" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold px-3 py-2 rounded-lg shadow-sm">
               💾 JSON Backup
             </button>
           </div>
@@ -430,29 +434,29 @@
 
     <!-- TAB 4: INTERNAL TEAM CHAT & DMs -->
     <section id="view-chat" class="hidden">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden grid grid-cols-1 md:grid-cols-4 min-h-[520px]">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden grid grid-cols-1 md:grid-cols-4 min-h-[520px]">
         <div class="bg-slate-900 text-white p-4 flex flex-col gap-4">
           <div>
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Team Channels</div>
             <div class="space-y-1">
-              <button onclick="switchChannel('general-ops')" id="ch-general-ops" class="ch-btn w-full text-left px-3 py-2 rounded-lg text-xs font-bold bg-purple-700 text-white flex items-center justify-between">
+              <button onclick="switchChannel('general-ops')" id="ch-general-ops" class="ch-btn w-full text-left px-3 py-2 rounded-lg text-xs font-bold bg-teal-700 text-white flex items-center justify-between">
                 <span># general-ops</span>
-                <span id="badge-general-ops" class="hidden text-[10px] px-1.5 py-0.2 rounded-full bg-amber-400 text-[#2e1065] font-extrabold">0</span>
+                <span id="badge-general-ops" class="hidden text-[10px] px-1.5 py-0.2 rounded-full bg-amber-400 text-slate-950 font-extrabold">0</span>
               </button>
               <button onclick="switchChannel('atlanta-field')" id="ch-atlanta-field" class="ch-btn w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 flex items-center justify-between">
                 <span># atlanta-field</span>
-                <span id="badge-atlanta-field" class="hidden text-[10px] px-1.5 py-0.2 rounded-full bg-amber-400 text-[#2e1065] font-extrabold">0</span>
+                <span id="badge-atlanta-field" class="hidden text-[10px] px-1.5 py-0.2 rounded-full bg-amber-400 text-slate-950 font-extrabold">0</span>
               </button>
               <button onclick="switchChannel('hyd-coordination')" id="ch-hyd-coordination" class="ch-btn w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 flex items-center justify-between">
                 <span># hyd-coordination</span>
-                <span id="badge-hyd-coordination" class="hidden text-[10px] px-1.5 py-0.2 rounded-full bg-amber-400 text-[#2e1065] font-extrabold">0</span>
+                <span id="badge-hyd-coordination" class="hidden text-[10px] px-1.5 py-0.2 rounded-full bg-amber-400 text-slate-950 font-extrabold">0</span>
               </button>
             </div>
           </div>
 
           <div class="border-t border-slate-800 pt-3 flex-1 flex flex-col min-h-0">
             <div class="flex items-center justify-between mb-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Direct Messages (DM)</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-teal-300">Direct Messages (DM)</span>
               <span class="text-[10px] text-slate-400">🟢 Avail • 🟡 Away • ⚫ Off</span>
             </div>
             <input
@@ -460,7 +464,7 @@
               type="text"
               oninput="renderDmSidebar()"
               placeholder="🔍 Search name to DM..."
-              class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-400 mb-2"
+              class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-teal-400 mb-2"
             />
             <div id="dmUserList" class="space-y-1 overflow-y-auto max-h-[240px] pr-0.5"></div>
           </div>
@@ -492,8 +496,8 @@
             <button type="button" onclick="toggleEmojiPicker()" title="Insert Smiley" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-amber-50 text-base leading-none transition">
               😊
             </button>
-            <input id="chatInput" type="text" placeholder="Type a message..." class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-purple-600" />
-            <button type="submit" class="bg-[#2e1065] hover:bg-purple-900 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl">
+            <input id="chatInput" type="text" placeholder="Type a message..." class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+            <button type="submit" class="bg-[#0f172a] hover:bg-slate-800 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl">
               Send
             </button>
           </form>
@@ -508,7 +512,7 @@
     <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Executive Shift Digest</span>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Executive Shift Digest</span>
           <h3 class="text-lg font-extrabold text-slate-900">End-of-Day Team Summary</h3>
         </div>
         <button onclick="closeEodModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
@@ -516,7 +520,7 @@
       <pre id="eodSummaryText" class="bg-slate-900 text-slate-100 rounded-xl p-4 text-xs whitespace-pre-wrap font-mono leading-relaxed max-h-[340px] overflow-y-auto"></pre>
       <div class="flex justify-end gap-2">
         <button onclick="closeEodModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100">Close</button>
-        <button onclick="copyEodSummary()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700">📋 Copy Report</button>
+        <button onclick="copyEodSummary()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-teal-700 hover:bg-teal-800">📋 Copy Report</button>
       </div>
     </div>
   </div>
@@ -525,7 +529,7 @@
   <div id="profileModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div>
-        <span class="text-[11px] font-bold uppercase tracking-wider text-purple-700">ER Roofing Specialist</span>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">ER Roofing Specialist</span>
         <h2 class="text-xl font-extrabold text-slate-900">Select Your Team Profile</h2>
         <p class="text-xs text-slate-500 mt-1">Choose your name to start tracking or view live team progress.</p>
       </div>
@@ -685,24 +689,32 @@
       });
     }
 
+    function formatIsoToShortDate(isoStr) {
+      const [y, m, d] = isoStr.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      return dt.toLocaleDateString("en-GB", { day: "2-digit", month: "short", timeZone: "UTC" });
+    }
+
     function getMondayIsoOfWeek(nowTs = Date.now(), weekOffset = 0) {
-      const d = new Date(nowTs);
-      const dayOfWeek = d.getDay();
+      const istIso = getZoneDateKey(nowTs, "Asia/Kolkata");
+      const [y, m, d] = istIso.split("-").map(Number);
+      const utcDate = new Date(Date.UTC(y, m - 1, d));
+      const dayOfWeek = utcDate.getUTCDay(); // 0=Sun..6=Sat
       const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-      const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() + diffToMonday + weekOffset * 7);
-      const y = monday.getFullYear();
-      const m = String(monday.getMonth() + 1).padStart(2, "0");
-      const day = String(monday.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
+      const mondayUtc = new Date(Date.UTC(y, m - 1, d + diffToMonday + weekOffset * 7));
+      const oy = mondayUtc.getUTCFullYear();
+      const om = String(mondayUtc.getUTCMonth() + 1).padStart(2, "0");
+      const od = String(mondayUtc.getUTCDate()).padStart(2, "0");
+      return `${oy}-${om}-${od}`;
     }
 
     function getWeekDays(mondayIso) {
       const [y, m, d] = mondayIso.split("-").map(Number);
       const labels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
       return labels.map((label, idx) => {
-        const dt = new Date(y, m - 1, d + idx);
-        const iso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
-        const shortDate = dt.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+        const dt = new Date(Date.UTC(y, m - 1, d + idx));
+        const iso = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
+        const shortDate = dt.toLocaleDateString("en-GB", { day: "2-digit", month: "short", timeZone: "UTC" });
         return { label, iso, shortDate };
       });
     }
@@ -772,9 +784,9 @@
       ]),
       deletedMessageIds: safeJsonParse("er_deleted_msg_ids", []),
       presence: safeJsonParse("er_presence", {}),
-      attendanceOverrides: safeJsonParse("er_attendance_overrides", {}), // key: `${member}__${isoDate}` -> 'P' | 'A' | 'PL' | 'CL' | 'SL' | 'HO'
+      attendanceOverrides: safeJsonParse("er_attendance_overrides", {}),
       submittedWeeks: safeJsonParse("er_submitted_weeks", []),
-      colorTheme: localStorage.getItem("er_color_theme") || "purple", // 'purple' | 'mnc'
+      colorTheme: localStorage.getItem("er_color_theme") || "mnc",
       tsWeekOffset: 0,
       soundEnabled: localStorage.getItem("er_sound_enabled") !== "false",
       lastCycleKey: getCurrentDailyCycleKey(Date.now()),
@@ -1393,12 +1405,12 @@
       }
 
       profileList.innerHTML = state.team.map(m => `
-        <button onclick="selectProfile('${escapeHtml(m.name)}')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-purple-600 hover:bg-purple-50 transition flex items-center justify-between">
+        <button onclick="selectProfile('${escapeHtml(m.name)}')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-teal-600 hover:bg-teal-50 transition flex items-center justify-between">
           <div>
             <div class="font-extrabold text-sm text-slate-900">${escapeHtml(m.name)}</div>
             <div class="text-[11px] text-slate-500">${escapeHtml(m.role)} • ${escapeHtml(m.location)}</div>
           </div>
-          <span class="text-xs font-bold text-purple-700">Select →</span>
+          <span class="text-xs font-bold text-teal-700">Select →</span>
         </button>
       `).join("");
 
@@ -1582,11 +1594,7 @@
 
     function setAttendanceCode(memberName, isoDate, code) {
       const key = `${memberName}__${isoDate}`;
-      if (!code || code === "AUTO") {
-        delete state.attendanceOverrides[key];
-      } else {
-        state.attendanceOverrides[key] = code;
-      }
+      state.attendanceOverrides[key] = code;
       saveLocal();
       renderTimesheet();
     }
@@ -1623,10 +1631,11 @@
       const nowIso = getZoneDateKey(now, "Asia/Kolkata");
       const mondayIso = getMondayIsoOfWeek(now, state.tsWeekOffset);
       const weekDays = getWeekDays(mondayIso);
+      const sundayIso = weekDays[6].iso;
       const empFilter = document.getElementById("tsEmployee")?.value || "ALL";
 
       document.getElementById("tsWeekRangeTitle").textContent =
-        `Week of ${weekDays[0].shortDate} – ${weekDays[6].shortDate} (${mondayIso})`;
+        `Week of ${formatIsoToShortDate(mondayIso)} – ${formatIsoToShortDate(sundayIso)}`;
 
       const isSubmitted = state.submittedWeeks.includes(getCurrentTimesheetKey());
       const badge = document.getElementById("tsStatusBadge");
@@ -1720,12 +1729,11 @@
             <td class="py-2 px-2 text-center font-extrabold tabular-nums text-emerald-700">${presentDays}d</td>
             <td class="py-2 px-2 text-center font-extrabold tabular-nums text-rose-700">${absentOrLeaveDays}d</td>
             <td class="py-2 px-3 text-right font-extrabold tabular-nums text-slate-900 whitespace-nowrap">${formatDuration(mTotalMs)}</td>
-            <td class="py-2 px-3 text-right font-bold tabular-nums text-purple-700 whitespace-nowrap">${mAvg}</td>
+            <td class="py-2 px-3 text-right font-bold tabular-nums text-teal-700 whitespace-nowrap">${mAvg}</td>
           </tr>
         `;
       }).join("");
 
-      // Job category Mon-Sun matrix
       headerRow.innerHTML = `
         <th class="py-2.5 px-3 min-w-[210px]">Job / Task Category</th>
         ${weekDays.map(d => `<th class="py-2.5 px-2 text-center whitespace-nowrap">${d.label}<div class="text-[9px] font-normal text-slate-300">${d.shortDate}</div></th>`).join("")}
@@ -1787,7 +1795,7 @@
             </td>
           `).join("")}
           <td class="py-2 px-3 text-right font-extrabold tabular-nums text-slate-900 bg-slate-50">${formatDuration(r.catMs)}</td>
-          <td class="py-2 px-3 text-right font-bold tabular-nums text-purple-700 bg-slate-50">${r.avgAht}</td>
+          <td class="py-2 px-3 text-right font-bold tabular-nums text-teal-700 bg-slate-50">${r.avgAht}</td>
         </tr>
       `).join("");
 
@@ -1803,7 +1811,7 @@
           <td class="py-2.5 px-3">Daily Total</td>
           ${dayTotalsMs.map(ms => `<td class="py-2.5 px-2 text-center tabular-nums">${formatDuration(ms)}</td>`).join("")}
           <td class="py-2.5 px-3 text-right tabular-nums text-slate-900">${formatDuration(grandTotalMs)}</td>
-          <td class="py-2.5 px-3 text-right tabular-nums text-purple-800">${weekAvgAhtStr}</td>
+          <td class="py-2.5 px-3 text-right tabular-nums text-teal-800">${weekAvgAhtStr}</td>
         </tr>
       `;
 
@@ -1861,13 +1869,13 @@
           <tr class="hover:bg-slate-50">
             <td class="py-2 px-3 whitespace-nowrap">${escapeHtml(l.date)}</td>
             <td class="py-2 px-3 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(l.employee)}</td>
-            <td class="py-2 px-3 font-semibold text-purple-900">${escapeHtml(l.task)}</td>
+            <td class="py-2 px-3 font-semibold text-slate-900">${escapeHtml(l.task)}</td>
             <td class="py-2 px-3 text-slate-700">${escapeHtml(l.description || "-")}</td>
             <td class="py-2 px-3 tabular-nums whitespace-nowrap">${formatTime(l.startTs)}</td>
             <td class="py-2 px-3 tabular-nums whitespace-nowrap text-amber-700 font-semibold">${escapeHtml(pausedDisplay)}</td>
             <td class="py-2 px-3 tabular-nums whitespace-nowrap">${l.endTs ? formatTime(l.endTs) : "-"}</td>
             <td class="py-2 px-3 font-bold tabular-nums whitespace-nowrap">${escapeHtml(l.totalTime || "-")}</td>
-            <td class="py-2 px-3 font-extrabold tabular-nums text-purple-700">${ahtDisplay}</td>
+            <td class="py-2 px-3 font-extrabold tabular-nums text-teal-700">${ahtDisplay}</td>
             <td class="py-2 px-3">${statusBadge}</td>
           </tr>
         `;
@@ -1988,15 +1996,15 @@
           <button
             onclick="openDirectMessage('${escapeHtml(m.name)}')"
             title="${escapeHtml(m.name)} (${escapeHtml(pres.label)})"
-            class="w-full text-left px-2.5 py-2 rounded-lg text-xs flex items-center justify-between transition ${isActive ? "bg-amber-400 text-[#2e1065] font-extrabold" : "text-slate-200 hover:bg-slate-800 font-semibold"}"
+            class="w-full text-left px-2.5 py-2 rounded-lg text-xs flex items-center justify-between transition ${isActive ? "bg-teal-400 text-slate-950 font-extrabold" : "text-slate-200 hover:bg-slate-800 font-semibold"}"
           >
             <span class="truncate flex items-center gap-1.5 min-w-0">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0 ${isActive ? "bg-[#2e1065]" : pres.dotClass}"></span>
+              <span class="w-2.5 h-2.5 rounded-full shrink-0 ${isActive ? "bg-slate-950" : pres.dotClass}"></span>
               <span class="truncate">${escapeHtml(m.name)}</span>
             </span>
             <span class="flex items-center gap-1 shrink-0 ml-1">
               <span class="text-[9px] opacity-75">${escapeHtml(pres.label)}</span>
-              ${unreadInDm > 0 ? `<span class="text-[10px] px-1.5 py-0.2 rounded-full ${isActive ? "bg-[#2e1065] text-white" : "bg-amber-400 text-[#2e1065] font-extrabold"}">${unreadInDm}</span>` : ""}
+              ${unreadInDm > 0 ? `<span class="text-[10px] px-1.5 py-0.2 rounded-full ${isActive ? "bg-slate-950 text-white" : "bg-teal-400 text-slate-950 font-extrabold"}">${unreadInDm}</span>` : ""}
             </span>
           </button>
         `;
@@ -2012,7 +2020,7 @@
       state.activeChannel = getDmChannelId(state.currentUser, targetName);
 
       document.querySelectorAll(".ch-btn").forEach(b => {
-        b.classList.remove("bg-purple-700", "text-white", "font-bold");
+        b.classList.remove("bg-teal-700", "text-white", "font-bold");
         b.classList.add("text-slate-300", "font-semibold");
       });
 
@@ -2041,6 +2049,8 @@
       const otherParticipants = String(state.activeChannel).startsWith("dm__")
         ? String(state.activeChannel).split("__").slice(1).filter(u => u !== state.currentUser)
         : state.team.map(m => m.name).filter(u => u !== state.currentUser);
+
+      const myBubbleClass = state.colorTheme === "mnc" ? "bg-[#0f172a] text-white" : "bg-[#2e1065] text-white";
 
       box.innerHTML = msgs.map(m => {
         const isMe = m.sender === state.currentUser;
@@ -2073,7 +2083,7 @@
                 🗑️
               </button>
             </div>
-            <div class="max-w-[80%] rounded-2xl px-3.5 py-2 text-xs sm:text-sm break-words ${isMe ? "bg-[#2e1065] text-white" : "bg-slate-100 text-slate-800"}">
+            <div class="max-w-[80%] rounded-2xl px-3.5 py-2 text-xs sm:text-sm break-words ${isMe ? myBubbleClass : "bg-slate-100 text-slate-800"}">
               ${escapeHtml(m.text)}
             </div>
             ${isMe ? `<div class="text-[10px] mt-0.5 pr-1">${seenLabel}</div>` : ""}
@@ -2110,7 +2120,7 @@
         <button
           type="button"
           onclick="insertEmoji('${em}')"
-          class="p-1.5 rounded-lg hover:bg-purple-50 active:scale-95 transition text-center"
+          class="p-1.5 rounded-lg hover:bg-slate-100 active:scale-95 transition text-center"
         >
           ${em}
         </button>
@@ -2176,12 +2186,12 @@
       document.getElementById("chatInput").placeholder = "Type a message to Janeth Ma'am & team...";
 
       document.querySelectorAll(".ch-btn").forEach(b => {
-        b.classList.remove("bg-purple-700", "text-white", "font-bold");
+        b.classList.remove("bg-teal-700", "text-white", "font-bold");
         b.classList.add("text-slate-300", "font-semibold");
       });
       const activeBtn = document.getElementById("ch-" + ch);
       if (activeBtn) {
-        activeBtn.classList.add("bg-purple-700", "text-white", "font-bold");
+        activeBtn.classList.add("bg-teal-700", "text-white", "font-bold");
         activeBtn.classList.remove("text-slate-300", "font-semibold");
       }
 
@@ -2193,15 +2203,17 @@
 
     function switchTab(tab) {
       state.activeTab = tab;
+      const activeBorder = state.colorTheme === "mnc" ? "border-teal-400" : "border-amber-400";
       ["live", "timesheet", "logs", "chat"].forEach(t => {
         document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById("tab-" + t);
+        btn.classList.remove("border-teal-400", "border-amber-400");
         if (t === tab) {
-          btn.classList.add("border-amber-400", "text-white");
-          btn.classList.remove("border-transparent", "text-purple-200");
+          btn.classList.add("border-b-2", activeBorder, "text-white");
+          btn.classList.remove("text-slate-300", "text-purple-200");
         } else {
-          btn.classList.remove("border-amber-400", "text-white");
-          btn.classList.add("border-transparent", "text-purple-200");
+          btn.classList.remove("border-b-2", "text-white");
+          btn.classList.add("text-slate-300");
         }
       });
 
