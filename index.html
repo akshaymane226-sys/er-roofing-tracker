@@ -587,19 +587,19 @@
       </div>
     </section>
 
-    <!-- TAB 5: PROJECT PERFORMANCE RATING CARDS (ADMIN EDIT: AKSHAY & JANETH CARRILLO ONLY) -->
+    <!-- TAB 5: PROJECT PERFORMANCE RATING CARDS & SAVED REPORT PROFILES -->
     <section id="view-ratings" class="hidden space-y-4">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-purple-700">Customer Project Scorecards</span>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-purple-700">Customer Project Scorecards & Reports</span>
               <span id="ratingPermissionBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                 View Mode
               </span>
             </div>
             <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">Project Performance Rating & Feedback</h3>
-            <p class="text-xs text-slate-500">Separate rating card per customer project with process dropdowns, start dates, ratings, and activity feedback.</p>
+            <p class="text-xs text-slate-500">Multi-day customer project scorecard: rate activities, submit review snapshots, and view full project report anytime.</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -614,7 +614,7 @@
         </div>
 
         <div id="ratingAccessNotice" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900 font-semibold">
-          🔒 Read-Only Access: Only <strong>Akshay</strong> and <strong>Janeth Carrillo</strong> can edit project scorecards, ratings, and feedback. Switch profile to Akshay or Janeth Carrillo to edit.
+          🔒 Read-Only Access: Only <strong>Akshay</strong> and <strong>Janeth Carrillo</strong> can create, edit, or submit project scorecards. Everyone else can view submitted project profiles and reports.
         </div>
 
         <div id="projectRatingCardContainer" class="space-y-4"></div>
@@ -836,6 +836,7 @@
       const list = PROCESS_ACTIVITIES[processType] || PROCESS_ACTIVITIES["Replacement - Retail"];
       return list.map(name => ({
         name,
+        employee: "",
         status: "Pending",
         startDate: "",
         rating: 0,
@@ -849,12 +850,14 @@
         id: "proj_sample_1",
         projectName: "Sample Customer — Roof Project",
         projectAddress: "Atlanta, GA",
+        leadEmployee: "Akshay",
         startDate: "2026-12-10",
         dueDate: "2026-12-24",
         processType: proc,
         overallRating: 5,
         overallFeedback: "On-track project scorecard initialized.",
-        activities: createActivitiesForProcess(proc)
+        activities: createActivitiesForProcess(proc),
+        submittedHistory: []
       };
     }
 
@@ -1018,7 +1021,6 @@
         .replace(/"/g, "&quot;");
     }
 
-    // Project Performance Rating Functions
     function getSelectedProjectCard() {
       if (!Array.isArray(state.projectRatings) || !state.projectRatings.length) {
         state.projectRatings = [createSampleProjectCard()];
@@ -1027,6 +1029,9 @@
       if (!found) {
         found = state.projectRatings[0];
         state.selectedProjectId = found.id;
+      }
+      if (!Array.isArray(found.submittedHistory)) {
+        found.submittedHistory = [];
       }
       return found;
     }
@@ -1055,12 +1060,14 @@
         id: "proj_" + Date.now(),
         projectName: nameInput.trim(),
         projectAddress: addrInput.trim(),
+        leadEmployee: state.currentUser || "Akshay",
         startDate: startInput.trim(),
         dueDate: dueInput.trim(),
         processType: proc,
         overallRating: 5,
         overallFeedback: "",
-        activities: createActivitiesForProcess(proc)
+        activities: createActivitiesForProcess(proc),
+        submittedHistory: []
       };
 
       state.projectRatings.unshift(newCard);
@@ -1118,6 +1125,45 @@
       pushToCloud();
     }
 
+    function submitProjectReviewSnapshot() {
+      if (!canEditRatings()) {
+        alert("Only Akshay and Janeth Carrillo can submit project reviews.");
+        return;
+      }
+      const proj = getSelectedProjectCard();
+      const acts = Array.isArray(proj.activities) ? proj.activities : [];
+      const ratedActs = acts.filter(a => Number(a.rating) > 0);
+      const avgActRating = ratedActs.length
+        ? (ratedActs.reduce((s, a) => s + Number(a.rating), 0) / ratedActs.length).toFixed(2)
+        : "0.00";
+
+      const snapshot = {
+        id: "rev_" + Date.now(),
+        submittedBy: state.currentUser,
+        submittedAt: new Date().toLocaleString(),
+        processType: proj.processType,
+        overallRating: Number(proj.overallRating || 0),
+        avgActivityRating: avgActRating,
+        overallFeedback: proj.overallFeedback || "",
+        ratedItems: acts
+          .filter(a => a.employee || Number(a.rating) > 0 || (a.feedback && a.feedback.trim()))
+          .map(a => ({
+            name: a.name,
+            employee: a.employee || "-",
+            status: a.status,
+            startDate: a.startDate || "-",
+            rating: Number(a.rating || 0),
+            feedback: a.feedback || "-"
+          }))
+      };
+
+      if (!Array.isArray(proj.submittedHistory)) proj.submittedHistory = [];
+      proj.submittedHistory.unshift(snapshot);
+      saveLocal();
+      renderProjectRatings();
+      showToast("Review Submitted", `Saved review snapshot for ${proj.projectName}`);
+    }
+
     function renderProjectRatingsDropdown() {
       const sel = document.getElementById("ratingProjectSelect");
       if (!sel) return;
@@ -1152,11 +1198,19 @@
 
       const proj = getSelectedProjectCard();
       const acts = Array.isArray(proj.activities) ? proj.activities : [];
+      const history = Array.isArray(proj.submittedHistory) ? proj.submittedHistory : [];
       const ratedActs = acts.filter(a => Number(a.rating) > 0);
       const avgActRating = ratedActs.length
         ? (ratedActs.reduce((s, a) => s + Number(a.rating), 0) / ratedActs.length).toFixed(2)
         : "0.00";
       const doneCount = acts.filter(a => a.status === "Done").length;
+
+      const teamOptionsWithBlank = `<option value="">-- Select Employee --</option>` +
+        state.team.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join("");
+
+      const leadOptions = state.team
+        .map(m => `<option value="${escapeHtml(m.name)}" ${proj.leadEmployee === m.name ? "selected" : ""}>${escapeHtml(m.name)}</option>`)
+        .join("");
 
       const processOptions = Object.keys(PROCESS_ACTIVITIES)
         .map(pName => `<option value="${escapeHtml(pName)}" ${proj.processType === pName ? "selected" : ""}>${escapeHtml(pName)}</option>`)
@@ -1173,6 +1227,10 @@
         const rtOpts = [0, 1, 2, 3, 4, 5]
           .map(r => `<option value="${r}" ${Number(act.rating) === r ? "selected" : ""}>${r === 0 ? "-" : `${r} ★`}</option>`)
           .join("");
+        const empOpts = teamOptionsWithBlank.replace(
+          `value="${escapeHtml(act.employee || "")}"`,
+          `value="${escapeHtml(act.employee || "")}" selected`
+        );
 
         let stBadge = "bg-slate-100 text-slate-700 border-slate-200";
         if (act.status === "Done") stBadge = "bg-emerald-100 text-emerald-800 border-emerald-300";
@@ -1182,6 +1240,11 @@
         return `
           <tr class="hover:bg-slate-50">
             <td class="py-2 px-3 font-bold text-slate-900">${escapeHtml(act.name)}</td>
+            <td class="py-2 px-2">
+              <select ${disabledAttr} onchange="updateActivityField(${idx}, 'employee', this.value)" class="rounded-lg border border-slate-300 px-2 py-1 text-[11px] font-bold text-slate-800 bg-white min-w-[140px]">
+                ${empOpts}
+              </select>
+            </td>
             <td class="py-2 px-2">
               <select ${disabledAttr} onchange="updateActivityField(${idx}, 'status', this.value)" class="text-[11px] font-bold px-2 py-1 rounded-lg border focus:outline-none ${stBadge}">
                 ${stOpts}
@@ -1196,15 +1259,44 @@
               </select>
             </td>
             <td class="py-2 px-3">
-              <input ${disabledAttr} type="text" value="${escapeHtml(act.feedback || "")}" oninput="updateActivityField(${idx}, 'feedback', this.value)" placeholder="Activity feedback / notes..." class="w-full min-w-[200px] rounded-lg border border-slate-300 px-2.5 py-1 text-xs bg-white" />
+              <input ${disabledAttr} type="text" value="${escapeHtml(act.feedback || "")}" oninput="updateActivityField(${idx}, 'feedback', this.value)" placeholder="Activity feedback / notes..." class="w-full min-w-[190px] rounded-lg border border-slate-300 px-2.5 py-1 text-xs bg-white" />
             </td>
           </tr>
         `;
       }).join("");
 
+      const historyHtml = history.length
+        ? history.map(h => `
+            <div class="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                <div>
+                  <span class="text-xs font-extrabold text-slate-900">Submitted Review • ${escapeHtml(h.submittedAt)}</span>
+                  <span class="text-[11px] text-slate-500 ml-2">by <strong>${escapeHtml(h.submittedBy)}</strong> (${escapeHtml(h.processType)})</span>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-extrabold">
+                  <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Overall: ${Number(h.overallRating || 0)}/5 ★</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800">Avg Act: ${escapeHtml(h.avgActivityRating)}/5 ★</span>
+                </div>
+              </div>
+              ${h.overallFeedback ? `<div class="text-xs text-slate-700 italic">"${escapeHtml(h.overallFeedback)}"</div>` : ""}
+              ${Array.isArray(h.ratedItems) && h.ratedItems.length ? `
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-1">
+                  ${h.ratedItems.map(item => `
+                    <div class="rounded-lg bg-slate-50 border border-slate-200/80 px-2.5 py-2 text-[11px]">
+                      <div class="font-bold text-slate-800 truncate">${escapeHtml(item.name)}</div>
+                      <div class="text-slate-600 mt-0.5">Emp: <strong>${escapeHtml(item.employee)}</strong> • <span class="text-amber-700 font-bold">${item.rating ? item.rating + " ★" : "-"}</span> • ${escapeHtml(item.status)}</div>
+                      ${item.feedback && item.feedback !== "-" ? `<div class="text-slate-500 truncate mt-0.5">${escapeHtml(item.feedback)}</div>` : ""}
+                    </div>
+                  `).join("")}
+                </div>
+              ` : ""}
+            </div>
+          `).join("")
+        : `<div class="text-xs text-slate-400 italic py-3">No submitted reviews yet for this project.</div>`;
+
       container.innerHTML = `
         <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Project Name</label>
               <input ${disabledAttr} type="text" value="${escapeHtml(proj.projectName || "")}" oninput="updateProjectMetaField('projectName', this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-bold text-slate-900" />
@@ -1212,6 +1304,12 @@
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Project Address</label>
               <input ${disabledAttr} type="text" value="${escapeHtml(proj.projectAddress || "")}" oninput="updateProjectMetaField('projectAddress', this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Project Lead</label>
+              <select ${disabledAttr} onchange="updateProjectMetaField('leadEmployee', this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800">
+                ${leadOptions}
+              </select>
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Project Start Date</label>
@@ -1246,16 +1344,22 @@
             </div>
           </div>
 
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Overall Project Feedback / Summary Notes</label>
-            <input ${disabledAttr} type="text" value="${escapeHtml(proj.overallFeedback || "")}" oninput="updateProjectMetaField('overallFeedback', this.value)" placeholder="Overall feedback on quality, turn-around, communication, or issues..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800" />
+          <div class="grid grid-cols-1 lg:grid-cols-4 gap-3 items-end">
+            <div class="lg:col-span-3">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Overall Project Feedback / Summary Notes</label>
+              <input ${disabledAttr} type="text" value="${escapeHtml(proj.overallFeedback || "")}" oninput="updateProjectMetaField('overallFeedback', this.value)" placeholder="Overall feedback on quality, turn-around, communication, or issues..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800" />
+            </div>
+            <button ${disabledAttr} type="button" onclick="submitProjectReviewSnapshot()" class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow transition">
+              💾 Submit Review
+            </button>
           </div>
 
           <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
                 <tr class="bg-[#2e1065] text-white uppercase tracking-wider">
-                  <th class="py-2.5 px-3 min-w-[220px]">Process Activity (${escapeHtml(proj.processType)})</th>
+                  <th class="py-2.5 px-3 min-w-[210px]">Process Activity (${escapeHtml(proj.processType)})</th>
+                  <th class="py-2.5 px-2">Employee</th>
                   <th class="py-2.5 px-2">Status</th>
                   <th class="py-2.5 px-2">Start Date</th>
                   <th class="py-2.5 px-2">Rating</th>
@@ -1266,6 +1370,17 @@
                 ${rowsHtml}
               </tbody>
             </table>
+          </div>
+
+          <!-- Project Report & Submitted Review History (Visible to All Team Members) -->
+          <div class="pt-2 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Project Profile & Submitted Review Report (${history.length})</h4>
+              <span class="text-[10px] text-slate-400">All team members can view saved project reports</span>
+            </div>
+            <div class="space-y-2.5">
+              ${historyHtml}
+            </div>
           </div>
         </div>
       `;
