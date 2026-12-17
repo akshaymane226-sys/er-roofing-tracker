@@ -25,19 +25,19 @@
   </div>
 
   <!-- Header -->
-  <header class="bg-[#2e1065] text-white shadow-lg sticky top-0 z-30">
+  <header id="mainHeader" class="bg-[#2e1065] text-white shadow-lg sticky top-0 z-30 transition-colors">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-amber-400 text-[#2e1065] flex items-center justify-center font-extrabold text-lg shadow">ER</div>
+        <div id="brandBadge" class="w-10 h-10 rounded-xl bg-amber-400 text-[#2e1065] flex items-center justify-center font-extrabold text-lg shadow transition-colors">ER</div>
         <div>
           <h1 class="text-sm sm:text-base font-extrabold tracking-wide uppercase">ER Roofing Specialist</h1>
-          <p class="text-[11px] text-purple-200">Live Team Time & Motion (AHT) Command Center</p>
+          <p id="brandSubtitle" class="text-[11px] text-purple-200">Live Team Time & Motion (AHT) Command Center</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3 text-xs">
         <div class="bg-white/10 border border-white/15 rounded-lg px-2.5 py-1.5">
-          <div class="text-[10px] uppercase tracking-wider text-purple-200">Hyderabad (IST)</div>
+          <div id="clockIstLabel" class="text-[10px] uppercase tracking-wider text-purple-200">Hyderabad (IST)</div>
           <div id="clockIST" class="font-bold tabular-nums text-white">--:--:--</div>
         </div>
         <div class="bg-white/10 border border-white/15 rounded-lg px-2.5 py-1.5">
@@ -47,6 +47,9 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
+        <button id="themeToggleBtn" onclick="toggleColorTheme()" title="Switch Between Royal Purple & MNC Slate-Teal" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15 hover:bg-white/20 transition">
+          🎨 MNC Theme
+        </button>
         <button id="soundToggleBtn" onclick="toggleSoundAlert()" title="Toggle Message Alert Sound" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15 hover:bg-white/20 transition">
           🔔 Alert ON
         </button>
@@ -61,10 +64,13 @@
       </div>
     </div>
 
-    <div class="bg-[#1e0a45] border-t border-white/10">
+    <div id="subNavBar" class="bg-[#1e0a45] border-t border-white/10 transition-colors">
       <div class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto">
         <button onclick="switchTab('live')" id="tab-live" class="tab-btn px-4 py-2.5 text-xs font-bold border-b-2 border-amber-400 text-white whitespace-nowrap">
           Live Tracker & Team View
+        </button>
+        <button onclick="switchTab('timesheet')" id="tab-timesheet" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-purple-200 hover:text-white whitespace-nowrap">
+          Timesheet
         </button>
         <button onclick="switchTab('logs')" id="tab-logs" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-purple-200 hover:text-white whitespace-nowrap">
           Activity Logs & Export (<span id="logCountBadge">0</span>)
@@ -85,7 +91,7 @@
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
           <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-purple-700">Your Workstation</span>
+            <span id="wsLabel" class="text-[11px] font-bold uppercase tracking-wider text-purple-700">Your Workstation</span>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Active Task Timer</h2>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
@@ -152,7 +158,7 @@
         </div>
       </div>
 
-      <!-- KPIs Row 1: Counts & AHT (Overall + Today IST/EST) -->
+      <!-- KPIs Row 1 -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
           <div class="text-xs font-semibold text-slate-500">Today's Logs (IST/EST)</div>
@@ -176,7 +182,7 @@
         </div>
       </div>
 
-      <!-- KPIs Row 2: Today's AHT + Top Productive Job Today + Work/Meeting/Break Split -->
+      <!-- KPIs Row 2 -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <div class="bg-white rounded-2xl p-4 border border-indigo-200 shadow-sm flex items-center justify-between gap-3">
           <div>
@@ -252,7 +258,126 @@
       </div>
     </section>
 
-    <!-- TAB 2: ACTIVITY LOGS -->
+    <!-- TAB 2: MNC CORPORATE TIMESHEET & ATTENDANCE -->
+    <section id="view-timesheet" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+        <!-- MNC Top Controls Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#2e1065]">MNC Timecard & Attendance</span>
+              <span id="tsStatusBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                ● Draft / Open
+              </span>
+            </div>
+            <h3 id="tsWeekRangeTitle" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">Timesheet</h3>
+            <p class="text-xs text-slate-500">Weekly attendance (Present, Absent, PL, CL, SL, Holiday), working hours, and job hours grid.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="shiftTimesheetWeek(-1)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-extrabold">
+              ◀ Prev Week
+            </button>
+            <button onclick="shiftTimesheetWeek(0)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold">
+              This Week
+            </button>
+            <button onclick="shiftTimesheetWeek(1)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-extrabold">
+              Next Week ▶
+            </button>
+            <select id="tsEmployee" onchange="renderTimesheet()" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold bg-white">
+              <option value="ALL">All Team Members</option>
+            </select>
+            <button onclick="toggleTimesheetSubmitted()" id="tsSubmitBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-lg shadow-sm transition">
+              ✓ Submit Timesheet
+            </button>
+          </div>
+        </div>
+
+        <!-- Attendance & Leave Legend -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-[11px]">
+          <div class="flex flex-wrap items-center gap-3 font-semibold text-slate-600">
+            <span class="font-extrabold text-slate-800">Attendance Codes:</span>
+            <span><strong class="text-emerald-700">P</strong> = Present (Auto on log)</span>
+            <span><strong class="text-rose-700">A</strong> = Absent</span>
+            <span><strong class="text-indigo-700">PL</strong> = Planned Leave</span>
+            <span><strong class="text-sky-700">CL</strong> = Casual Leave</span>
+            <span><strong class="text-amber-700">SL</strong> = Sick Leave</span>
+            <span><strong class="text-purple-700">HO</strong> = Holiday</span>
+          </div>
+          <span class="text-[10px] text-slate-400">Click any day dropdown in attendance table to mark Leave/Absent/Holiday</span>
+        </div>
+
+        <!-- Attendance & Working Hours Table (Primary MNC Timecard View) -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr id="tsAttendanceHeaderRow" class="bg-[#2e1065] text-white uppercase tracking-wider">
+                <th class="py-2.5 px-3 min-w-[165px]">Employee</th>
+                <th class="py-2 px-2 text-center">Mon</th>
+                <th class="py-2 px-2 text-center">Tue</th>
+                <th class="py-2 px-2 text-center">Wed</th>
+                <th class="py-2 px-2 text-center">Thu</th>
+                <th class="py-2 px-2 text-center">Fri</th>
+                <th class="py-2 px-2 text-center">Sat</th>
+                <th class="py-2 px-2 text-center">Sun</th>
+                <th class="py-2.5 px-2 text-center bg-black/20">Present</th>
+                <th class="py-2.5 px-2 text-center bg-black/20">Absent/Leave</th>
+                <th class="py-2.5 px-3 text-right bg-black/20">Working Hrs</th>
+                <th class="py-2.5 px-3 text-right bg-black/20">Avg AHT</th>
+              </tr>
+            </thead>
+            <tbody id="tsAttendanceBody" class="divide-y divide-slate-200 bg-white"></tbody>
+          </table>
+        </div>
+
+        <!-- Weekly KPI Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+            <div class="text-[11px] font-bold text-slate-500">Weekly Total Hours</div>
+            <div id="tsWeekTotalHours" class="text-xl font-extrabold text-slate-900 tabular-nums mt-0.5">00:00:00</div>
+          </div>
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5">
+            <div class="text-[11px] font-bold text-emerald-700">Job Work Hours</div>
+            <div id="tsWeekWorkHours" class="text-xl font-extrabold text-emerald-900 tabular-nums mt-0.5">00:00:00</div>
+          </div>
+          <div class="rounded-xl bg-rose-50 border border-rose-200 p-3.5">
+            <div class="text-[11px] font-bold text-rose-700">Meeting / Break</div>
+            <div id="tsWeekNonWorkHours" class="text-xl font-extrabold text-rose-900 tabular-nums mt-0.5">00:00:00</div>
+          </div>
+          <div class="rounded-xl bg-purple-50 border border-purple-200 p-3.5">
+            <div class="text-[11px] font-bold text-purple-700">Weekly Avg AHT</div>
+            <div id="tsWeekAvgAht" class="text-xl font-extrabold text-purple-900 tabular-nums mt-0.5">0.00m</div>
+          </div>
+        </div>
+
+        <!-- Category-Wise Mon-Sun Hours Matrix -->
+        <div class="pt-1">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2">Job Category Hours Grid (Mon–Sun)</h4>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr id="tsMatrixHeaderRow" class="bg-[#1e293b] text-white uppercase tracking-wider">
+                  <th class="py-2.5 px-3 min-w-[210px]">Job / Task Category</th>
+                  <th class="py-2.5 px-2.5 text-center">Mon</th>
+                  <th class="py-2.5 px-2.5 text-center">Tue</th>
+                  <th class="py-2.5 px-2.5 text-center">Wed</th>
+                  <th class="py-2.5 px-2.5 text-center">Thu</th>
+                  <th class="py-2.5 px-2.5 text-center">Fri</th>
+                  <th class="py-2.5 px-2.5 text-center">Sat</th>
+                  <th class="py-2.5 px-2.5 text-center">Sun</th>
+                  <th class="py-2.5 px-3 text-right bg-slate-900">Weekly Total</th>
+                  <th class="py-2.5 px-3 text-right bg-slate-900">Avg AHT</th>
+                </tr>
+              </thead>
+              <tbody id="tsMatrixBody" class="divide-y divide-slate-200 bg-white"></tbody>
+              <tfoot id="tsMatrixFooter" class="bg-slate-100 font-extrabold text-slate-900 border-t-2 border-slate-300"></tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ACTIVITY LOGS -->
     <section id="view-logs" class="hidden space-y-4">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -303,7 +428,7 @@
       </div>
     </section>
 
-    <!-- TAB 3: INTERNAL TEAM CHAT & DMs -->
+    <!-- TAB 4: INTERNAL TEAM CHAT & DMs -->
     <section id="view-chat" class="hidden">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden grid grid-cols-1 md:grid-cols-4 min-h-[520px]">
         <div class="bg-slate-900 text-white p-4 flex flex-col gap-4">
@@ -461,7 +586,6 @@
       "Break"
     ];
 
-    // Target AHT benchmarks (minutes) for soft visual guidance
     const TARGET_AHT_MINS = {
       "Buildertrend Job Entry": 12,
       "CompanyCam Photo Upload": 15,
@@ -552,6 +676,37 @@
       });
     }
 
+    function isLogMatchingIsoDate(log, isoDateStr) {
+      if (!isoDateStr) return true;
+      const startTs = Number(log.startTs || 0);
+      const endTs = Number(log.endTs || 0);
+      return [startTs, endTs].filter(Boolean).some(t => {
+        return getZoneDateKey(t, "Asia/Kolkata") === isoDateStr || getZoneDateKey(t, "America/New_York") === isoDateStr;
+      });
+    }
+
+    function getMondayIsoOfWeek(nowTs = Date.now(), weekOffset = 0) {
+      const d = new Date(nowTs);
+      const dayOfWeek = d.getDay();
+      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() + diffToMonday + weekOffset * 7);
+      const y = monday.getFullYear();
+      const m = String(monday.getMonth() + 1).padStart(2, "0");
+      const day = String(monday.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function getWeekDays(mondayIso) {
+      const [y, m, d] = mondayIso.split("-").map(Number);
+      const labels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      return labels.map((label, idx) => {
+        const dt = new Date(y, m - 1, d + idx);
+        const iso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+        const shortDate = dt.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+        return { label, iso, shortDate };
+      });
+    }
+
     function getTaskTheme(taskName) {
       const normalized = String(taskName || "").trim().toLowerCase();
       if (normalized === "team meeting") {
@@ -617,6 +772,10 @@
       ]),
       deletedMessageIds: safeJsonParse("er_deleted_msg_ids", []),
       presence: safeJsonParse("er_presence", {}),
+      attendanceOverrides: safeJsonParse("er_attendance_overrides", {}), // key: `${member}__${isoDate}` -> 'P' | 'A' | 'PL' | 'CL' | 'SL' | 'HO'
+      submittedWeeks: safeJsonParse("er_submitted_weeks", []),
+      colorTheme: localStorage.getItem("er_color_theme") || "purple", // 'purple' | 'mnc'
+      tsWeekOffset: 0,
       soundEnabled: localStorage.getItem("er_sound_enabled") !== "false",
       lastCycleKey: getCurrentDailyCycleKey(Date.now()),
       activeTab: "live",
@@ -636,7 +795,41 @@
         .replace(/"/g, "&quot;");
     }
 
-    // Short, loud/punchy two-note chime (~0.35s total)
+    function applyColorTheme() {
+      const isMnc = state.colorTheme === "mnc";
+      const header = document.getElementById("mainHeader");
+      const subNav = document.getElementById("subNavBar");
+      const badge = document.getElementById("brandBadge");
+      const sub = document.getElementById("brandSubtitle");
+      const istLabel = document.getElementById("clockIstLabel");
+      const wsLabel = document.getElementById("wsLabel");
+      const themeBtn = document.getElementById("themeToggleBtn");
+
+      if (isMnc) {
+        header.className = "bg-[#0f172a] text-white shadow-lg sticky top-0 z-30 transition-colors";
+        subNav.className = "bg-[#1e293b] border-t border-white/10 transition-colors";
+        badge.className = "w-10 h-10 rounded-xl bg-teal-400 text-slate-950 flex items-center justify-center font-extrabold text-lg shadow transition-colors";
+        sub.className = "text-[11px] text-teal-200";
+        istLabel.className = "text-[10px] uppercase tracking-wider text-teal-200";
+        wsLabel.className = "text-[11px] font-bold uppercase tracking-wider text-teal-700";
+        themeBtn.textContent = "🎨 Purple Theme";
+      } else {
+        header.className = "bg-[#2e1065] text-white shadow-lg sticky top-0 z-30 transition-colors";
+        subNav.className = "bg-[#1e0a45] border-t border-white/10 transition-colors";
+        badge.className = "w-10 h-10 rounded-xl bg-amber-400 text-[#2e1065] flex items-center justify-center font-extrabold text-lg shadow transition-colors";
+        sub.className = "text-[11px] text-purple-200";
+        istLabel.className = "text-[10px] uppercase tracking-wider text-purple-200";
+        wsLabel.className = "text-[11px] font-bold uppercase tracking-wider text-purple-700";
+        themeBtn.textContent = "🎨 MNC Theme";
+      }
+    }
+
+    function toggleColorTheme() {
+      state.colorTheme = state.colorTheme === "purple" ? "mnc" : "purple";
+      localStorage.setItem("er_color_theme", state.colorTheme);
+      applyColorTheme();
+    }
+
     function playLoudShortAlert() {
       if (!state.soundEnabled) return;
       try {
@@ -649,8 +842,8 @@
         const now = audioCtx.currentTime;
 
         const notes = [
-          { freq: 987.77, start: 0, dur: 0.13 },     // B5 crisp high tone
-          { freq: 1318.51, start: 0.15, dur: 0.18 }  // E6 punchy second tone
+          { freq: 987.77, start: 0, dur: 0.13 },
+          { freq: 1318.51, start: 0.15, dur: 0.18 }
         ];
 
         notes.forEach(n => {
@@ -801,6 +994,8 @@
       localStorage.setItem("er_chat", JSON.stringify(state.messages));
       localStorage.setItem("er_deleted_msg_ids", JSON.stringify(state.deletedMessageIds));
       localStorage.setItem("er_presence", JSON.stringify(state.presence));
+      localStorage.setItem("er_attendance_overrides", JSON.stringify(state.attendanceOverrides));
+      localStorage.setItem("er_submitted_weeks", JSON.stringify(state.submittedWeeks));
       pushToCloud();
     }
 
@@ -817,6 +1012,8 @@
             messages: state.messages,
             deletedMessageIds: state.deletedMessageIds,
             presence: state.presence,
+            attendanceOverrides: state.attendanceOverrides,
+            submittedWeeks: state.submittedWeeks,
             updatedAt: Date.now()
           })
         });
@@ -854,6 +1051,12 @@
               .filter(m => !state.deletedMessageIds.includes(m.id))
               .map(m => ({ ...m, seenBy: Array.isArray(m.seenBy) ? m.seenBy : [m.sender] }));
           }
+          if (data.attendanceOverrides && typeof data.attendanceOverrides === "object") {
+            state.attendanceOverrides = { ...data.attendanceOverrides, ...state.attendanceOverrides };
+          }
+          if (Array.isArray(data.submittedWeeks)) {
+            state.submittedWeeks = Array.from(new Set([...state.submittedWeeks, ...data.submittedWeeks]));
+          }
           if (data.presence && typeof data.presence === "object") {
             const mergedPresence = { ...data.presence };
             if (state.currentUser && state.presence[state.currentUser]) {
@@ -878,6 +1081,8 @@
           localStorage.setItem("er_chat", JSON.stringify(state.messages));
           localStorage.setItem("er_deleted_msg_ids", JSON.stringify(state.deletedMessageIds));
           localStorage.setItem("er_presence", JSON.stringify(state.presence));
+          localStorage.setItem("er_attendance_overrides", JSON.stringify(state.attendanceOverrides));
+          localStorage.setItem("er_submitted_weeks", JSON.stringify(state.submittedWeeks));
 
           lastSyncedAtTs = Date.now();
           renderAll();
@@ -918,6 +1123,14 @@
       const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
       const s = String(totalSec % 60).padStart(2, "0");
       return `${h}:${m}:${s}`;
+    }
+
+    function formatShortHours(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      if (totalSec === 0) return "-";
+      const hrs = totalSec / 3600;
+      if (hrs >= 0.01) return `${hrs.toFixed(2)}h`;
+      return `${Math.ceil(totalSec / 60)}m`;
     }
 
     function formatTime(ts) {
@@ -1164,13 +1377,19 @@
       const userSelect = document.getElementById("userSelect");
       const filterSelect = document.getElementById("filterEmployee");
       const catSelect = document.getElementById("filterCategory");
+      const tsEmpSelect = document.getElementById("tsEmployee");
       const profileList = document.getElementById("profileCardsList");
 
       const currentCatFilter = catSelect ? catSelect.value : "ALL";
+      const currentTsEmp = tsEmpSelect ? tsEmpSelect.value : "ALL";
+
       userSelect.innerHTML = state.team.map(m => `<option value="${escapeHtml(m.name)}" ${m.name === state.currentUser ? "selected" : ""}>${escapeHtml(m.name)}</option>`).join("");
       filterSelect.innerHTML = `<option value="ALL">All Employees</option>` + state.team.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join("");
       if (catSelect) {
         catSelect.innerHTML = `<option value="ALL">All Categories</option>` + JOB_CATEGORIES.map(c => `<option value="${escapeHtml(c)}" ${c === currentCatFilter ? "selected" : ""}>${escapeHtml(c)}</option>`).join("");
+      }
+      if (tsEmpSelect) {
+        tsEmpSelect.innerHTML = `<option value="ALL">All Team Members</option>` + state.team.map(m => `<option value="${escapeHtml(m.name)}" ${m.name === currentTsEmp ? "selected" : ""}>${escapeHtml(m.name)}</option>`).join("");
       }
 
       profileList.innerHTML = state.team.map(m => `
@@ -1275,7 +1494,6 @@
       document.getElementById("dailyCycleDates").textContent = `IST ${getZoneDateKey(now, "Asia/Kolkata")} • EST ${getZoneDateKey(now, "America/New_York")}`;
       document.getElementById("logCountBadge").textContent = state.logs.length;
 
-      // Work vs Meeting vs Break/Pause split for today
       let workMs = 0;
       let meetingMs = 0;
       let breakPauseMs = 0;
@@ -1298,7 +1516,6 @@
       document.getElementById("splitMeetingTime").textContent = formatDuration(meetingMs);
       document.getElementById("splitBreakTime").textContent = formatDuration(breakPauseMs);
 
-      // Most productive job category today
       const categoryStats = {};
       JOB_CATEGORIES.forEach(cat => {
         categoryStats[cat] = { count: 0, totalMs: 0 };
@@ -1337,6 +1554,265 @@
       }
     }
 
+    function shiftTimesheetWeek(delta) {
+      if (delta === 0) {
+        state.tsWeekOffset = 0;
+      } else {
+        state.tsWeekOffset += delta;
+      }
+      renderTimesheet();
+    }
+
+    function getCurrentTimesheetKey() {
+      const mondayIso = getMondayIsoOfWeek(Date.now(), state.tsWeekOffset);
+      const empFilter = document.getElementById("tsEmployee")?.value || "ALL";
+      return `${mondayIso}__${empFilter}`;
+    }
+
+    function toggleTimesheetSubmitted() {
+      const key = getCurrentTimesheetKey();
+      if (state.submittedWeeks.includes(key)) {
+        state.submittedWeeks = state.submittedWeeks.filter(k => k !== key);
+      } else {
+        state.submittedWeeks.push(key);
+      }
+      saveLocal();
+      renderTimesheet();
+    }
+
+    function setAttendanceCode(memberName, isoDate, code) {
+      const key = `${memberName}__${isoDate}`;
+      if (!code || code === "AUTO") {
+        delete state.attendanceOverrides[key];
+      } else {
+        state.attendanceOverrides[key] = code;
+      }
+      saveLocal();
+      renderTimesheet();
+    }
+
+    function getEffectiveDayCode(memberName, dayIso, dayMs, nowIso) {
+      const key = `${memberName}__${dayIso}`;
+      if (state.attendanceOverrides[key]) {
+        return state.attendanceOverrides[key];
+      }
+      if (dayMs > 0) return "P";
+      if (dayIso > nowIso) return "-";
+      return "A";
+    }
+
+    function codeBadgeClass(code) {
+      if (code === "P") return "bg-emerald-100 text-emerald-800 border-emerald-300";
+      if (code === "A") return "bg-rose-100 text-rose-800 border-rose-300";
+      if (code === "PL") return "bg-indigo-100 text-indigo-800 border-indigo-300";
+      if (code === "CL") return "bg-sky-100 text-sky-800 border-sky-300";
+      if (code === "SL") return "bg-amber-100 text-amber-800 border-amber-300";
+      if (code === "HO") return "bg-purple-100 text-purple-800 border-purple-300";
+      return "bg-slate-50 text-slate-400 border-slate-200";
+    }
+
+    function renderTimesheet() {
+      const attHeader = document.getElementById("tsAttendanceHeaderRow");
+      const attBody = document.getElementById("tsAttendanceBody");
+      const headerRow = document.getElementById("tsMatrixHeaderRow");
+      const tbody = document.getElementById("tsMatrixBody");
+      const tfoot = document.getElementById("tsMatrixFooter");
+      if (!tbody || !headerRow || !attBody) return;
+
+      const now = Date.now();
+      const nowIso = getZoneDateKey(now, "Asia/Kolkata");
+      const mondayIso = getMondayIsoOfWeek(now, state.tsWeekOffset);
+      const weekDays = getWeekDays(mondayIso);
+      const empFilter = document.getElementById("tsEmployee")?.value || "ALL";
+
+      document.getElementById("tsWeekRangeTitle").textContent =
+        `Week of ${weekDays[0].shortDate} – ${weekDays[6].shortDate} (${mondayIso})`;
+
+      const isSubmitted = state.submittedWeeks.includes(getCurrentTimesheetKey());
+      const badge = document.getElementById("tsStatusBadge");
+      const submitBtn = document.getElementById("tsSubmitBtn");
+      if (isSubmitted) {
+        badge.textContent = "✓ Submitted";
+        badge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300";
+        submitBtn.textContent = "↺ Reopen Draft";
+        submitBtn.className = "bg-slate-700 hover:bg-slate-800 text-white text-xs font-extrabold px-3.5 py-2 rounded-lg shadow-sm transition";
+      } else {
+        badge.textContent = "● Draft / Open";
+        badge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300";
+        submitBtn.textContent = "✓ Submit Timesheet";
+        submitBtn.className = "bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-lg shadow-sm transition";
+      }
+
+      const headerAccent = state.colorTheme === "mnc" ? "bg-[#0f172a]" : "bg-[#2e1065]";
+      attHeader.className = `${headerAccent} text-white uppercase tracking-wider`;
+      attHeader.innerHTML = `
+        <th class="py-2.5 px-3 min-w-[165px]">Employee</th>
+        ${weekDays.map(d => `<th class="py-2 px-1.5 text-center whitespace-nowrap">${d.label}<div class="text-[9px] font-normal opacity-75">${d.shortDate}</div></th>`).join("")}
+        <th class="py-2.5 px-2 text-center bg-black/20">Present</th>
+        <th class="py-2.5 px-2 text-center bg-black/20">Absent/Leave</th>
+        <th class="py-2.5 px-3 text-right bg-black/20">Working Hrs</th>
+        <th class="py-2.5 px-3 text-right bg-black/20">Avg AHT</th>
+      `;
+
+      const weekLogs = state.logs.filter(l => {
+        if (empFilter !== "ALL" && l.employee !== empFilter) return false;
+        return weekDays.some(d => isLogMatchingIsoDate(l, d.iso));
+      });
+
+      const members = empFilter === "ALL" ? state.team : state.team.filter(m => m.name === empFilter);
+      attBody.innerHTML = members.map(m => {
+        const mDayMs = new Array(7).fill(0);
+        let mTotalMs = 0;
+        const mAhts = [];
+
+        weekLogs.forEach(l => {
+          if (l.employee !== m.name) return;
+          const activeMs = getActiveElapsedMs(l, now);
+          let matched = false;
+          weekDays.forEach((d, idx) => {
+            if (isLogMatchingIsoDate(l, d.iso) && !matched) {
+              mDayMs[idx] += activeMs;
+              matched = true;
+            }
+          });
+          if (matched) {
+            mTotalMs += activeMs;
+            if (l.status === "Completed" && l.ahtMins !== null && l.ahtMins !== undefined && !Number.isNaN(Number(l.ahtMins))) {
+              mAhts.push(Number(l.ahtMins));
+            }
+          }
+        });
+
+        let presentDays = 0;
+        let absentOrLeaveDays = 0;
+
+        const dayCellsHtml = weekDays.map((d, idx) => {
+          const code = getEffectiveDayCode(m.name, d.iso, mDayMs[idx], nowIso);
+          if (code === "P") presentDays += 1;
+          else if (["A", "PL", "CL", "SL", "HO"].includes(code)) absentOrLeaveDays += 1;
+
+          const selectOpts = ["P", "A", "PL", "CL", "SL", "HO"]
+            .map(opt => `<option value="${opt}" ${code === opt ? "selected" : ""}>${opt}</option>`)
+            .join("");
+
+          return `
+            <td class="py-1.5 px-1 text-center">
+              <select
+                onchange="setAttendanceCode('${escapeHtml(m.name)}', '${d.iso}', this.value)"
+                class="text-[10px] font-extrabold px-1.5 py-1 rounded border cursor-pointer focus:outline-none ${codeBadgeClass(code)}"
+              >
+                ${selectOpts}
+              </select>
+              <div class="text-[9px] tabular-nums text-slate-500 mt-0.5">${formatShortHours(mDayMs[idx])}</div>
+            </td>
+          `;
+        }).join("");
+
+        const mAvg = mAhts.length ? (mAhts.reduce((a, b) => a + b, 0) / mAhts.length).toFixed(2) + "m" : "-";
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-3">
+              <div class="font-extrabold text-slate-900 whitespace-nowrap">${escapeHtml(m.name)}</div>
+              <div class="text-[10px] text-slate-400">${escapeHtml(m.location)}</div>
+            </td>
+            ${dayCellsHtml}
+            <td class="py-2 px-2 text-center font-extrabold tabular-nums text-emerald-700">${presentDays}d</td>
+            <td class="py-2 px-2 text-center font-extrabold tabular-nums text-rose-700">${absentOrLeaveDays}d</td>
+            <td class="py-2 px-3 text-right font-extrabold tabular-nums text-slate-900 whitespace-nowrap">${formatDuration(mTotalMs)}</td>
+            <td class="py-2 px-3 text-right font-bold tabular-nums text-purple-700 whitespace-nowrap">${mAvg}</td>
+          </tr>
+        `;
+      }).join("");
+
+      // Job category Mon-Sun matrix
+      headerRow.innerHTML = `
+        <th class="py-2.5 px-3 min-w-[210px]">Job / Task Category</th>
+        ${weekDays.map(d => `<th class="py-2.5 px-2 text-center whitespace-nowrap">${d.label}<div class="text-[9px] font-normal text-slate-300">${d.shortDate}</div></th>`).join("")}
+        <th class="py-2.5 px-3 text-right bg-slate-900">Weekly Total</th>
+        <th class="py-2.5 px-3 text-right bg-slate-900">Avg AHT</th>
+      `;
+
+      const dayTotalsMs = new Array(7).fill(0);
+      let grandTotalMs = 0;
+      let workTotalMs = 0;
+      let nonWorkTotalMs = 0;
+
+      const categoryRows = JOB_CATEGORIES.map(cat => {
+        const dayMs = new Array(7).fill(0);
+        let catMs = 0;
+        const doneAhts = [];
+
+        weekLogs.forEach(l => {
+          if (l.task !== cat) return;
+          const activeMs = getActiveElapsedMs(l, now);
+          let matchedAnyDay = false;
+          weekDays.forEach((d, idx) => {
+            if (isLogMatchingIsoDate(l, d.iso)) {
+              if (!matchedAnyDay) {
+                dayMs[idx] += activeMs;
+                dayTotalsMs[idx] += activeMs;
+                matchedAnyDay = true;
+              }
+            }
+          });
+          if (matchedAnyDay) {
+            catMs += activeMs;
+            grandTotalMs += activeMs;
+            const lower = String(cat).toLowerCase();
+            if (lower === "break" || lower === "team meeting") {
+              nonWorkTotalMs += activeMs;
+            } else {
+              workTotalMs += activeMs;
+            }
+            if (l.status === "Completed" && l.ahtMins !== null && l.ahtMins !== undefined && !Number.isNaN(Number(l.ahtMins))) {
+              doneAhts.push(Number(l.ahtMins));
+            }
+          }
+        });
+
+        const avgAht = doneAhts.length
+          ? (doneAhts.reduce((a, b) => a + b, 0) / doneAhts.length).toFixed(2) + "m"
+          : "-";
+
+        return { cat, dayMs, catMs, avgAht };
+      });
+
+      tbody.innerHTML = categoryRows.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3 font-bold text-slate-800">${escapeHtml(r.cat)}</td>
+          ${r.dayMs.map(ms => `
+            <td class="py-2 px-2 text-center tabular-nums ${ms > 0 ? "font-bold text-slate-900 bg-slate-50" : "text-slate-300"}">
+              ${formatShortHours(ms)}
+            </td>
+          `).join("")}
+          <td class="py-2 px-3 text-right font-extrabold tabular-nums text-slate-900 bg-slate-50">${formatDuration(r.catMs)}</td>
+          <td class="py-2 px-3 text-right font-bold tabular-nums text-purple-700 bg-slate-50">${r.avgAht}</td>
+        </tr>
+      `).join("");
+
+      const allWeekDoneAhts = weekLogs
+        .filter(l => l.status === "Completed" && l.ahtMins !== null && l.ahtMins !== undefined && !Number.isNaN(Number(l.ahtMins)))
+        .map(l => Number(l.ahtMins));
+      const weekAvgAhtStr = allWeekDoneAhts.length
+        ? (allWeekDoneAhts.reduce((a, b) => a + b, 0) / allWeekDoneAhts.length).toFixed(2) + "m"
+        : "0.00m";
+
+      tfoot.innerHTML = `
+        <tr>
+          <td class="py-2.5 px-3">Daily Total</td>
+          ${dayTotalsMs.map(ms => `<td class="py-2.5 px-2 text-center tabular-nums">${formatDuration(ms)}</td>`).join("")}
+          <td class="py-2.5 px-3 text-right tabular-nums text-slate-900">${formatDuration(grandTotalMs)}</td>
+          <td class="py-2.5 px-3 text-right tabular-nums text-purple-800">${weekAvgAhtStr}</td>
+        </tr>
+      `;
+
+      document.getElementById("tsWeekTotalHours").textContent = formatDuration(grandTotalMs);
+      document.getElementById("tsWeekWorkHours").textContent = formatDuration(workTotalMs);
+      document.getElementById("tsWeekNonWorkHours").textContent = formatDuration(nonWorkTotalMs);
+      document.getElementById("tsWeekAvgAht").textContent = weekAvgAhtStr;
+    }
+
     function renderLogsTable() {
       const now = Date.now();
       const empFilter = document.getElementById("filterEmployee").value;
@@ -1347,11 +1823,7 @@
       const rows = state.logs.filter(l => {
         if (empFilter !== "ALL" && l.employee !== empFilter) return false;
         if (catFilter !== "ALL" && l.task !== catFilter) return false;
-        if (dateFilter) {
-          const logIso = getZoneDateKey(l.startTs, "Asia/Kolkata");
-          const logEstIso = getZoneDateKey(l.startTs, "America/New_York");
-          if (logIso !== dateFilter && logEstIso !== dateFilter) return false;
-        }
+        if (dateFilter && !isLogMatchingIsoDate(l, dateFilter)) return false;
         if (searchFilter) {
           const hay = `${l.employee} ${l.task} ${l.description || ""} ${l.date}`.toLowerCase();
           if (!hay.includes(searchFilter)) return false;
@@ -1721,7 +2193,7 @@
 
     function switchTab(tab) {
       state.activeTab = tab;
-      ["live", "logs", "chat"].forEach(t => {
+      ["live", "timesheet", "logs", "chat"].forEach(t => {
         document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById("tab-" + t);
         if (t === tab) {
@@ -1733,6 +2205,9 @@
         }
       });
 
+      if (tab === "timesheet") {
+        renderTimesheet();
+      }
       if (tab === "chat" && !document.hidden) {
         const seenChanged = markCurrentChannelAsSeen();
         if (seenChanged) saveLocal();
@@ -1868,10 +2343,12 @@
     }
 
     function renderAll() {
+      applyColorTheme();
       renderTeamSelectors();
       syncWorkstationInputsWithActiveLog();
       renderLiveBoard();
       renderKPIs();
+      renderTimesheet();
       renderLogsTable();
       renderDmSidebar();
       renderChat();
