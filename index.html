@@ -16,6 +16,11 @@
     .tabular-nums { font-variant-numeric: tabular-nums; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .bg-mode-normal { filter: none; }
+    .bg-mode-blur { filter: blur(3px) contrast(1.04); transform: scale(1.03); }
+    .bg-mode-slate { filter: contrast(1.16) brightness(0.92) saturate(0.85); }
+    .bg-mode-teal { filter: hue-rotate(145deg) saturate(1.25) contrast(1.05); }
+    .bg-mode-soft { filter: brightness(0.88) contrast(1.08); }
   </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
@@ -69,7 +74,7 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <button id="soundToggleBtn" onclick="toggleSoundAlert()" title="Toggle Message Alert Sound" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15 hover:bg-white/20 transition">
+        <button id="soundToggleBtn" onclick="toggleSoundAlert()" title="Toggle Message & Ring Alert Sound" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15 hover:bg-white/20 transition">
           🔔 Alert ON
         </button>
         <button id="syncStatusBtn" onclick="openSyncModal()" class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 hover:bg-emerald-500/30 transition">
@@ -330,7 +335,6 @@
 
     <!-- TAB 3: INTERNAL TEAM CHAT, DMs & CALLS/MEETINGS -->
     <section id="view-chat" class="hidden space-y-4">
-      <!-- Live Call / Group Meeting Stage (Visible when a call or group meeting is active) -->
       <div id="callStagePanel" class="hidden bg-slate-950 text-white rounded-2xl shadow-xl border border-slate-800 p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
           <div class="flex items-center gap-2.5">
@@ -341,6 +345,13 @@
             </div>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
+            <select id="bgEffectSelect" onchange="changeCallBackground(this.value)" title="Change Video Background" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-amber-300 focus:outline-none">
+              <option value="normal">🖼️ BG: Normal</option>
+              <option value="blur">🌫️ BG: Soft Blur</option>
+              <option value="slate">🏢 BG: Studio Slate</option>
+              <option value="teal">🌊 BG: Teal Glow</option>
+              <option value="soft">🌙 BG: Dim / Soft</option>
+            </select>
             <button type="button" id="btnToggleMic" onclick="toggleCallMic()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">
               🎤 Mic ON
             </button>
@@ -358,7 +369,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="relative bg-slate-900 rounded-xl overflow-hidden border border-slate-800 aspect-video flex items-center justify-center">
-            <video id="localCallVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+            <video id="localCallVideo" autoplay playsinline muted class="w-full h-full object-cover bg-mode-normal transition-all duration-200"></video>
             <span class="absolute bottom-2 left-2 text-[10px] font-bold bg-black/65 px-2 py-0.5 rounded">You</span>
           </div>
           <div class="relative bg-slate-900 rounded-xl overflow-hidden border border-slate-800 aspect-video flex items-center justify-center">
@@ -371,7 +382,6 @@
 
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden grid grid-cols-1 md:grid-cols-4 min-h-[520px]">
         <div class="bg-slate-900 text-white p-4 flex flex-col gap-4">
-          <!-- Group Audio & Video Meeting Quick Actions -->
           <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-2.5 space-y-2">
             <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Group Call & Meeting</div>
             <div class="grid grid-cols-2 gap-1.5">
@@ -439,7 +449,6 @@
 
           <div id="chatMessagesBox" class="p-4 space-y-3 overflow-y-auto max-h-[360px] flex-1 bg-white"></div>
 
-          <!-- Smileys Picker -->
           <div id="emojiPickerBox" class="hidden absolute bottom-16 left-3 z-20 bg-white border border-slate-200 shadow-xl rounded-2xl p-2.5 w-64">
             <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-slate-100">
               <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Quick Smileys</span>
@@ -708,15 +717,17 @@
     let lastAlertedMsgId = Number(localStorage.getItem("er_last_alert_msg_id") || 0);
     let lastSyncedAtTs = 0;
 
-    // WebRTC / Call Room State
     let localStream = null;
     let peerConnection = null;
     let activeCallSession = null;
     let pendingIncomingCall = null;
     let callTimerInterval = null;
+    let ringbackInterval = null;
     let callStartTs = 0;
     let micMuted = false;
     let camOff = false;
+    let appliedRemoteAnswer = false;
+    let addedIceKeys = new Set();
 
     function safeJsonParse(key, fallback) {
       try {
@@ -893,16 +904,22 @@
         .replace(/"/g, "&quot;");
     }
 
+    function ensureAudioContext() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
     function playLoudShortAlert() {
       if (!state.soundEnabled) return;
       try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return;
-        if (!audioCtx) audioCtx = new AudioContextClass();
-        if (audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
-        }
-        const now = audioCtx.currentTime;
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
 
         const notes = [
           { freq: 987.77, start: 0, dur: 0.13 },
@@ -910,8 +927,8 @@
         ];
 
         notes.forEach(n => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
           osc.type = "triangle";
           osc.frequency.setValueAtTime(n.freq, now + n.start);
 
@@ -920,12 +937,49 @@
           gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
 
           osc.connect(gain);
-          gain.connect(audioCtx.destination);
+          gain.connect(ctx.destination);
 
           osc.start(now + n.start);
           osc.stop(now + n.start + n.dur + 0.02);
         });
       } catch (e) {}
+    }
+
+    function startRingbackTone() {
+      stopRingbackTone();
+      if (!state.soundEnabled) return;
+      const playRingBurst = () => {
+        try {
+          const ctx = ensureAudioContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(480, now + 0.25);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.45, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.4, now + 0.85);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + 1.05);
+        } catch (e) {}
+      };
+      playRingBurst();
+      ringbackInterval = setInterval(playRingBurst, 2500);
+    }
+
+    function stopRingbackTone() {
+      if (ringbackInterval) {
+        clearInterval(ringbackInterval);
+        ringbackInterval = null;
+      }
     }
 
     function showToast(title, body) {
@@ -961,10 +1015,25 @@
       updateSoundButton();
       if (state.soundEnabled) {
         playLoudShortAlert();
+      } else {
+        stopRingbackTone();
       }
     }
 
-    // Call & Group Meeting Signaling Functions
+    function changeCallBackground(mode) {
+      const vid = document.getElementById("localCallVideo");
+      if (!vid) return;
+      vid.classList.remove("bg-mode-normal", "bg-mode-blur", "bg-mode-slate", "bg-mode-teal", "bg-mode-soft");
+      const map = {
+        normal: "bg-mode-normal",
+        blur: "bg-mode-blur",
+        slate: "bg-mode-slate",
+        teal: "bg-mode-teal",
+        soft: "bg-mode-soft"
+      };
+      vid.classList.add(map[mode] || "bg-mode-normal");
+    }
+
     async function initLocalMedia(withVideo) {
       if (localStream) {
         localStream.getTracks().forEach(t => t.stop());
@@ -998,10 +1067,29 @@
       updateCallMediaButtons();
     }
 
-    function toggleCallCam() {
+    async function toggleCallCam() {
       if (!localStream) return;
-      camOff = !camOff;
-      localStream.getVideoTracks().forEach(t => { t.enabled = !camOff; });
+      const existingVideoTracks = localStream.getVideoTracks();
+      if (existingVideoTracks.length === 0) {
+        try {
+          const camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          const camTrack = camStream.getVideoTracks()[0];
+          localStream.addTrack(camTrack);
+          document.getElementById("localCallVideo").srcObject = localStream;
+          if (peerConnection) {
+            const sender = peerConnection.getSenders().find(s => s.track && s.track.kind === "video");
+            if (sender) await sender.replaceTrack(camTrack);
+            else peerConnection.addTrack(camTrack, localStream);
+          }
+          camOff = false;
+        } catch (err) {
+          alert("Camera nahi khul paaya — check karo ki camera permission Allow hai ya koi aur app camera use nahi kar raha.");
+          return;
+        }
+      } else {
+        camOff = !camOff;
+        existingVideoTracks.forEach(t => { t.enabled = !camOff; });
+      }
       updateCallMediaButtons();
     }
 
@@ -1044,6 +1132,35 @@
       }, 1000);
     }
 
+    function createPeerWithMedia(withVideo, iceArrayName) {
+      const pc = new RTCPeerConnection(RTC_CONFIG);
+      if (localStream) {
+        localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+      }
+      pc.ontrack = (event) => {
+        const stream = event.streams[0];
+        if (!stream) return;
+        stopRingbackTone();
+        if (withVideo) {
+          document.getElementById("remoteCallVideo").srcObject = stream;
+        } else {
+          document.getElementById("remoteCallAudio").srcObject = stream;
+        }
+        const stEl = document.getElementById("callStageStatus");
+        if (stEl) stEl.textContent = `Connected • ${formatDuration(Date.now() - callStartTs)}`;
+      };
+      pc.onicecandidate = (event) => {
+        if (!event.candidate || !state.callRoom) return;
+        if (!Array.isArray(state.callRoom[iceArrayName])) state.callRoom[iceArrayName] = [];
+        state.callRoom[iceArrayName].push({
+          from: state.currentUser,
+          cand: JSON.stringify(event.candidate)
+        });
+        pushToCloud();
+      };
+      return pc;
+    }
+
     async function startIndividualCall(targetName, withVideo) {
       if (!state.currentUser) {
         openProfileModal();
@@ -1053,6 +1170,9 @@
 
       try {
         await initLocalMedia(withVideo);
+        appliedRemoteAnswer = false;
+        addedIceKeys.clear();
+
         const roomId = "call_1v1_" + Date.now();
         activeCallSession = {
           id: roomId,
@@ -1061,21 +1181,15 @@
           caller: state.currentUser,
           target: targetName,
           status: "ringing",
+          offer: null,
+          answer: null,
+          callerIce: [],
+          calleeIce: [],
           updatedAt: Date.now()
         };
         state.callRoom = activeCallSession;
 
-        peerConnection = new RTCPeerConnection(RTC_CONFIG);
-        localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
-        peerConnection.ontrack = (event) => {
-          const stream = event.streams[0];
-          if (withVideo) {
-            document.getElementById("remoteCallVideo").srcObject = stream;
-          } else {
-            document.getElementById("remoteCallAudio").srcObject = stream;
-          }
-        };
-
+        peerConnection = createPeerWithMedia(withVideo, "callerIce");
         const offer = await peerConnection.createOffer();
         await peerConnection.setLocalDescription(offer);
         activeCallSession.offer = JSON.stringify(offer);
@@ -1087,8 +1201,10 @@
           `Ringing ${targetName}...`,
           targetName
         );
-        saveLocal();
+        startRingbackTone();
+        await pushToCloud();
       } catch (err) {
+        stopRingbackTone();
         alert("Please allow Microphone/Camera permission in browser to place calls.");
       }
     }
@@ -1119,7 +1235,7 @@
           "Group room live — team members can join from banner",
           "ER Roofing Team Room"
         );
-        saveLocal();
+        await pushToCloud();
       } catch (err) {
         alert("Please allow Microphone/Camera permission in browser to start group call/meeting.");
       }
@@ -1133,14 +1249,46 @@
       }
     }
 
+    async function syncWebRtcSignaling(room) {
+      if (!room || !activeCallSession || room.id !== activeCallSession.id || !peerConnection) return;
+
+      if (room.caller === state.currentUser && room.answer && !appliedRemoteAnswer && peerConnection.signalingState === "have-local-offer") {
+        appliedRemoteAnswer = true;
+        stopRingbackTone();
+        await peerConnection.setRemoteDescription(new RTCSessionDescription(JSON.parse(room.answer)));
+      }
+
+      const iceList = room.caller === state.currentUser ? (room.calleeIce || []) : (room.callerIce || []);
+      for (const item of iceList) {
+        if (!item || item.from === state.currentUser || !item.cand) continue;
+        const key = `${item.from}_${item.cand}`;
+        if (addedIceKeys.has(key)) continue;
+        addedIceKeys.add(key);
+        try {
+          await peerConnection.addIceCandidate(new RTCIceCandidate(JSON.parse(item.cand)));
+        } catch (e) {}
+      }
+    }
+
     function handleIncomingCallSignal(room) {
       if (!room || !state.currentUser || room.status === "ended") {
         document.getElementById("incomingCallBanner").classList.add("hidden");
+        if (activeCallSession && (!room || room.id === activeCallSession.id)) {
+          hangUpCall(false);
+        }
         return;
       }
+
+      if (activeCallSession && activeCallSession.id === room.id) {
+        if (room.status === "connected") {
+          stopRingbackTone();
+        }
+        syncWebRtcSignaling(room);
+        return;
+      }
+
       if (room.caller === state.currentUser) return;
       if (!room.isGroup && room.target !== state.currentUser) return;
-      if (activeCallSession && activeCallSession.id === room.id) return;
       if (pendingIncomingCall && pendingIncomingCall.id === room.id) return;
 
       pendingIncomingCall = room;
@@ -1158,12 +1306,24 @@
       if (!pendingIncomingCall) return;
       const incoming = pendingIncomingCall;
       pendingIncomingCall = null;
+      stopRingbackTone();
       document.getElementById("incomingCallBanner").classList.add("hidden");
 
       try {
         await initLocalMedia(incoming.type === "video");
+        addedIceKeys.clear();
         activeCallSession = { ...incoming, status: "connected" };
         state.callRoom = activeCallSession;
+
+        if (!incoming.isGroup && incoming.offer) {
+          peerConnection = createPeerWithMedia(incoming.type === "video", "calleeIce");
+          await peerConnection.setRemoteDescription(new RTCSessionDescription(JSON.parse(incoming.offer)));
+          const answer = await peerConnection.createAnswer();
+          await peerConnection.setLocalDescription(answer);
+          state.callRoom.answer = JSON.stringify(answer);
+          state.callRoom.status = "connected";
+        }
+
         switchTab("chat");
         showCallStage(
           incoming.isGroup
@@ -1172,7 +1332,7 @@
           "Connected",
           incoming.caller
         );
-        saveLocal();
+        await pushToCloud();
       } catch (err) {
         alert("Please allow Microphone/Camera access to join the call.");
       }
@@ -1180,10 +1340,12 @@
 
     function declineIncomingCall() {
       pendingIncomingCall = null;
+      stopRingbackTone();
       document.getElementById("incomingCallBanner").classList.add("hidden");
     }
 
-    function hangUpCall() {
+    function hangUpCall(shouldPush = true) {
+      stopRingbackTone();
       clearInterval(callTimerInterval);
       if (localStream) {
         localStream.getTracks().forEach(t => t.stop());
@@ -1193,12 +1355,14 @@
         peerConnection.close();
         peerConnection = null;
       }
-      if (activeCallSession && activeCallSession.caller === state.currentUser) {
+      if (activeCallSession && activeCallSession.caller === state.currentUser && shouldPush) {
         state.callRoom = { ...activeCallSession, status: "ended", updatedAt: Date.now() };
       }
       activeCallSession = null;
+      appliedRemoteAnswer = false;
+      addedIceKeys.clear();
       document.getElementById("callStagePanel").classList.add("hidden");
-      saveLocal();
+      if (shouldPush) pushToCloud();
     }
 
     function checkIncomingMessageAlerts(prevMessages, nextMessages) {
