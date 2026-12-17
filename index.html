@@ -599,7 +599,7 @@
               </span>
             </div>
             <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">Project Performance Rating & Feedback</h3>
-            <p class="text-xs text-slate-500">Multi-day customer project scorecard: rate activities, submit review snapshots, and view full project report anytime.</p>
+            <p class="text-xs text-slate-500">Multi-day customer project profile: open any project or submitted review anytime, rate activities, and save reports.</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -615,6 +615,12 @@
 
         <div id="ratingAccessNotice" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900 font-semibold">
           🔒 Read-Only Access: Only <strong>Akshay</strong> and <strong>Janeth Carrillo</strong> can create, edit, or submit project scorecards. Everyone else can view submitted project profiles and reports.
+        </div>
+
+        <!-- Quick Project Profile Switcher Cards -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">All Project Profiles (Click Any Card to Open)</div>
+          <div id="projectProfileCardsBar" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
         </div>
 
         <div id="projectRatingCardContainer" class="space-y-4"></div>
@@ -1009,6 +1015,7 @@
       activeDmTarget: "",
       lastInteractionTs: Date.now(),
       isTypingDesc: false,
+      isTypingRatingForm: false,
       firebaseUrl: localStorage.getItem("er_firebase_url") || DEFAULT_FIREBASE_URL,
       sheetsWebhook: localStorage.getItem("er_sheets_webhook") || ""
     };
@@ -1036,12 +1043,16 @@
       return found;
     }
 
+    function selectProjectCardById(projId) {
+      state.selectedProjectId = projId;
+      localStorage.setItem("er_selected_project_id", state.selectedProjectId);
+      renderProjectRatings();
+    }
+
     function handleRatingProjectSelect() {
       const sel = document.getElementById("ratingProjectSelect");
       if (!sel) return;
-      state.selectedProjectId = sel.value;
-      localStorage.setItem("er_selected_project_id", state.selectedProjectId);
-      renderProjectRatings();
+      selectProjectCardById(sel.value);
     }
 
     function createNewProjectRatingCard() {
@@ -1095,6 +1106,7 @@
 
     function updateProjectMetaField(field, value) {
       if (!canEditRatings()) return;
+      state.isTypingRatingForm = true;
       const proj = getSelectedProjectCard();
       proj[field] = value;
       localStorage.setItem("er_project_ratings", JSON.stringify(state.projectRatings));
@@ -1102,6 +1114,7 @@
         renderProjectRatingsDropdown();
       }
       pushToCloud();
+      setTimeout(() => { state.isTypingRatingForm = false; }, 1500);
     }
 
     function updateProjectProcessType(newProcess) {
@@ -1115,6 +1128,7 @@
 
     function updateActivityField(idx, field, value) {
       if (!canEditRatings()) return;
+      state.isTypingRatingForm = true;
       const proj = getSelectedProjectCard();
       if (!proj.activities || !proj.activities[idx]) return;
       proj.activities[idx][field] = field === "rating" ? Number(value || 0) : value;
@@ -1123,6 +1137,50 @@
         renderProjectRatings();
       }
       pushToCloud();
+      setTimeout(() => { state.isTypingRatingForm = false; }, 1500);
+    }
+
+    function loadSnapshotIntoEditor(histIdx) {
+      if (!canEditRatings()) {
+        alert("Only Akshay and Janeth Carrillo can reopen and edit submitted reviews.");
+        return;
+      }
+      const proj = getSelectedProjectCard();
+      const snap = proj.submittedHistory?.[histIdx];
+      if (!snap) return;
+
+      if (snap.processType && PROCESS_ACTIVITIES[snap.processType]) {
+        proj.processType = snap.processType;
+        if (!Array.isArray(proj.activities) || proj.activities.length === 0) {
+          proj.activities = createActivitiesForProcess(snap.processType);
+        }
+      }
+      if (typeof snap.overallRating === "number") {
+        proj.overallRating = snap.overallRating;
+      }
+      if (typeof snap.overallFeedback === "string") {
+        proj.overallFeedback = snap.overallFeedback;
+      }
+
+      if (Array.isArray(snap.ratedItems) && snap.ratedItems.length) {
+        const byName = new Map(snap.ratedItems.map(it => [it.name, it]));
+        proj.activities = (proj.activities || []).map(act => {
+          const match = byName.get(act.name);
+          if (!match) return act;
+          return {
+            ...act,
+            employee: match.employee && match.employee !== "-" ? match.employee : (act.employee || ""),
+            status: match.status || act.status,
+            startDate: match.startDate && match.startDate !== "-" ? match.startDate : (act.startDate || ""),
+            rating: Number(match.rating || 0),
+            feedback: match.feedback && match.feedback !== "-" ? match.feedback : (act.feedback || "")
+          };
+        });
+      }
+
+      saveLocal();
+      renderProjectRatings();
+      showToast("Profile Loaded", `Loaded "${proj.projectName}" into editor`);
     }
 
     function submitProjectReviewSnapshot() {
@@ -1145,16 +1203,14 @@
         overallRating: Number(proj.overallRating || 0),
         avgActivityRating: avgActRating,
         overallFeedback: proj.overallFeedback || "",
-        ratedItems: acts
-          .filter(a => a.employee || Number(a.rating) > 0 || (a.feedback && a.feedback.trim()))
-          .map(a => ({
-            name: a.name,
-            employee: a.employee || "-",
-            status: a.status,
-            startDate: a.startDate || "-",
-            rating: Number(a.rating || 0),
-            feedback: a.feedback || "-"
-          }))
+        ratedItems: acts.map(a => ({
+          name: a.name,
+          employee: a.employee || "-",
+          status: a.status,
+          startDate: a.startDate || "-",
+          rating: Number(a.rating || 0),
+          feedback: a.feedback || "-"
+        }))
       };
 
       if (!Array.isArray(proj.submittedHistory)) proj.submittedHistory = [];
@@ -1171,6 +1227,34 @@
       sel.innerHTML = state.projectRatings.map(p =>
         `<option value="${escapeHtml(p.id)}" ${p.id === current.id ? "selected" : ""}>${escapeHtml(p.projectName)} (${escapeHtml(p.processType)})</option>`
       ).join("");
+    }
+
+    function renderProjectProfileCardsBar() {
+      const bar = document.getElementById("projectProfileCardsBar");
+      if (!bar) return;
+      const current = getSelectedProjectCard();
+
+      bar.innerHTML = state.projectRatings.map(p => {
+        const isSelected = p.id === current.id;
+        const histLen = Array.isArray(p.submittedHistory) ? p.submittedHistory.length : 0;
+        return `
+          <button
+            type="button"
+            onclick="selectProjectCardById('${escapeHtml(p.id)}')"
+            class="text-left p-3 rounded-xl border transition ${isSelected ? "border-[#2e1065] bg-purple-50/80 ring-2 ring-purple-600/30" : "border-slate-200 bg-white hover:border-slate-300"}"
+          >
+            <div class="flex items-start justify-between gap-2">
+              <div class="font-extrabold text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(p.projectName)}</div>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 bg-amber-100 text-amber-800">${Number(p.overallRating || 0)}/5 ★</span>
+            </div>
+            <div class="text-[11px] text-purple-800 font-bold mt-1">${escapeHtml(p.processType)}</div>
+            <div class="flex items-center justify-between text-[10px] text-slate-500 mt-1.5 pt-1 border-t border-slate-100">
+              <span>Lead: <strong>${escapeHtml(p.leadEmployee || "-")}</strong></span>
+              <span>Reviews: <strong>${histLen}</strong></span>
+            </div>
+          </button>
+        `;
+      }).join("");
     }
 
     function renderProjectRatings() {
@@ -1195,6 +1279,7 @@
       if (btnDel) btnDel.disabled = !editable;
 
       renderProjectRatingsDropdown();
+      renderProjectProfileCardsBar();
 
       const proj = getSelectedProjectCard();
       const acts = Array.isArray(proj.activities) ? proj.activities : [];
@@ -1266,16 +1351,21 @@
       }).join("");
 
       const historyHtml = history.length
-        ? history.map(h => `
+        ? history.map((h, hIdx) => `
             <div class="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
                 <div>
                   <span class="text-xs font-extrabold text-slate-900">Submitted Review • ${escapeHtml(h.submittedAt)}</span>
                   <span class="text-[11px] text-slate-500 ml-2">by <strong>${escapeHtml(h.submittedBy)}</strong> (${escapeHtml(h.processType)})</span>
                 </div>
-                <div class="flex items-center gap-2 text-xs font-extrabold">
+                <div class="flex items-center gap-2 text-xs font-extrabold flex-wrap">
                   <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Overall: ${Number(h.overallRating || 0)}/5 ★</span>
                   <span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800">Avg Act: ${escapeHtml(h.avgActivityRating)}/5 ★</span>
+                  ${editable ? `
+                    <button type="button" onclick="loadSnapshotIntoEditor(${hIdx})" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 transition">
+                      📂 Load Into Editor
+                    </button>
+                  ` : ""}
                 </div>
               </div>
               ${h.overallFeedback ? `<div class="text-xs text-slate-700 italic">"${escapeHtml(h.overallFeedback)}"</div>` : ""}
@@ -1372,7 +1462,6 @@
             </table>
           </div>
 
-          <!-- Project Report & Submitted Review History (Visible to All Team Members) -->
           <div class="pt-2 space-y-2.5">
             <div class="flex items-center justify-between">
               <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Project Profile & Submitted Review Report (${history.length})</h4>
@@ -2007,7 +2096,7 @@
           if (Array.isArray(data.submittedWeeks)) {
             state.submittedWeeks = Array.from(new Set([...state.submittedWeeks, ...data.submittedWeeks]));
           }
-          if (Array.isArray(data.projectRatings) && data.projectRatings.length) {
+          if (Array.isArray(data.projectRatings) && data.projectRatings.length && !state.isTypingRatingForm) {
             state.projectRatings = data.projectRatings;
           }
           if (data.presence && typeof data.presence === "object") {
