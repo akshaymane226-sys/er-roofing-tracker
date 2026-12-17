@@ -94,7 +94,7 @@
 
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Task / Job Category</label>
-            <select id="taskSelect" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600">
+            <select id="taskSelect" onchange="handleTaskChange()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600">
               <option value="Buildertrend Job Entry">Buildertrend Job Entry</option>
               <option value="CompanyCam Photo Upload">CompanyCam Photo Upload</option>
               <option value="CompanyCam Report">CompanyCam Report</option>
@@ -116,8 +116,8 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Job Ref / Description (Optional)</label>
-            <input id="descInput" type="text" placeholder="e.g., Job #1042 - Smith Roof" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600" />
+            <label class="block text-xs font-bold text-slate-600 mb-1">Job Ref / Description (Live Sync)</label>
+            <input id="descInput" type="text" oninput="handleLiveDescriptionInput()" placeholder="e.g., Job #1042 - Smith Roof" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600" />
           </div>
 
           <div class="flex items-end gap-1.5 sm:gap-2">
@@ -216,7 +216,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h3 class="text-base font-extrabold text-slate-900">Detailed Time & Motion Logs</h3>
-            <p class="text-xs text-slate-500">Every completed activity calculates exact active duration (excluding pause time) and AHT in minutes.</p>
+            <p class="text-xs text-slate-500">Live description syncs immediately while active, and AHT calculates on completion.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="filterEmployee" onchange="renderLogsTable()" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold bg-slate-50">
@@ -438,7 +438,6 @@
       return `${istKey}|${estKey}`;
     }
 
-    // Matches log if its start OR end falls on today's IST date OR today's EST date
     function isLogInCurrentDayCycle(log, nowTs = Date.now()) {
       const todayIST = getZoneDateKey(nowTs, "Asia/Kolkata");
       const todayEST = getZoneDateKey(nowTs, "America/New_York");
@@ -523,6 +522,7 @@
       activeChannel: "general-ops",
       activeDmTarget: "",
       lastInteractionTs: Date.now(),
+      isTypingDesc: false,
       firebaseUrl: localStorage.getItem("er_firebase_url") || DEFAULT_FIREBASE_URL,
       sheetsWebhook: localStorage.getItem("er_sheets_webhook") || ""
     };
@@ -635,7 +635,15 @@
         const data = await res.json();
         if (data) {
           if (Array.isArray(data.team)) state.team = mergeDefaultTeam(data.team);
-          if (Array.isArray(data.logs)) state.logs = data.logs;
+          if (Array.isArray(data.logs)) {
+            const myActive = state.logs.find(l => l.employee === state.currentUser && l.status === "In Progress");
+            state.logs = data.logs.map(cloudLog => {
+              if (myActive && cloudLog.id === myActive.id && state.isTypingDesc) {
+                return { ...cloudLog, description: myActive.description, task: myActive.task };
+              }
+              return cloudLog;
+            });
+          }
           if (Array.isArray(data.deletedMessageIds)) {
             const mergedDel = new Set([...state.deletedMessageIds, ...data.deletedMessageIds]);
             state.deletedMessageIds = Array.from(mergedDel).slice(-500);
@@ -708,6 +716,44 @@
 
     function formatDate(ts) {
       return new Date(ts).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "2-digit" }).replace(/ /g, "-");
+    }
+
+    function syncWorkstationInputsWithActiveLog() {
+      const descEl = document.getElementById("descInput");
+      const taskEl = document.getElementById("taskSelect");
+      if (!descEl || !taskEl) return;
+      const activeLog = state.logs.find(l => l.employee === state.currentUser && l.status === "In Progress");
+      if (activeLog && document.activeElement !== descEl) {
+        descEl.value = activeLog.description && activeLog.description !== "-" ? activeLog.description : "";
+      }
+      if (activeLog && document.activeElement !== taskEl && activeLog.task) {
+        taskEl.value = activeLog.task;
+      }
+    }
+
+    function handleLiveDescriptionInput() {
+      state.lastInteractionTs = Date.now();
+      state.isTypingDesc = true;
+      const rawVal = document.getElementById("descInput").value;
+      const activeLog = state.logs.find(l => l.employee === state.currentUser && l.status === "In Progress");
+      if (activeLog) {
+        activeLog.description = rawVal.trim() || "-";
+        localStorage.setItem("er_logs", JSON.stringify(state.logs));
+        renderLiveBoard();
+        renderLogsTable();
+        pushToCloud();
+      }
+      setTimeout(() => { state.isTypingDesc = false; }, 1500);
+    }
+
+    function handleTaskChange() {
+      const taskVal = document.getElementById("taskSelect").value;
+      const activeLog = state.logs.find(l => l.employee === state.currentUser && l.status === "In Progress");
+      if (activeLog) {
+        activeLog.task = taskVal;
+        saveLocal();
+        renderAll();
+      }
     }
 
     function updateClocks() {
@@ -805,7 +851,6 @@
         status: "In Progress"
       });
 
-      document.getElementById("descInput").value = "";
       recordMyPresence("available");
       saveLocal();
       renderAll();
@@ -815,6 +860,8 @@
       const activeLog = state.logs.find(l => l.employee === state.currentUser && l.status === "In Progress");
       if (!activeLog) return;
       const now = Date.now();
+      const currentDesc = document.getElementById("descInput").value.trim();
+      if (currentDesc) activeLog.description = currentDesc;
 
       if (!activeLog.isPaused) {
         if (activeLog.runStartedTs) {
@@ -843,6 +890,9 @@
       if (!activeLog) return;
 
       const now = Date.now();
+      const latestDesc = document.getElementById("descInput").value.trim();
+      if (latestDesc) activeLog.description = latestDesc;
+
       if (activeLog.isPaused && activeLog.pausedAtTs) {
         activeLog.totalPausedMs = Number(activeLog.totalPausedMs || 0) + Math.max(0, now - Number(activeLog.pausedAtTs));
       }
@@ -859,6 +909,8 @@
       activeLog.totalTime = formatDuration(activeMs);
       activeLog.ahtMins = Number((activeMs / 60000).toFixed(2));
       activeLog.status = "Completed";
+
+      document.getElementById("descInput").value = "";
 
       if (state.sheetsWebhook) {
         fetch(state.sheetsWebhook, {
@@ -901,7 +953,7 @@
       grid.innerHTML = state.team.map(member => {
         const active = state.logs.find(l => l.employee === member.name && l.status === "In Progress");
         const completed = state.logs.filter(l => l.employee === member.name && l.status === "Completed");
-        const avgAht = completed.length ? (completed.reduce((s, x) => s + (x.ahtMins || 0), 0) / completed.length).toFixed(2) : "0.00";
+        const avgAht = completed.length ? (completed.reduce((s, x) => s + (Number(x.ahtMins) || 0), 0) / completed.length).toFixed(2) : "0.00";
         const theme = active ? getTaskTheme(active.task) : null;
         const pres = getMemberPresence(member.name, now);
 
@@ -935,7 +987,7 @@
             ${active ? `
               <div class="rounded-lg p-2.5 border ${theme.boxClass}">
                 <div class="text-xs font-bold text-slate-800">${escapeHtml(active.task)}</div>
-                <div class="text-[11px] text-slate-500 truncate">${escapeHtml(active.description)}</div>
+                <div class="text-[11px] text-slate-500 truncate">${escapeHtml(active.description || "-")}</div>
                 <div data-live-log-id="${escapeHtml(active.id)}" class="text-base font-extrabold tabular-nums ${active.isPaused ? "text-amber-600" : theme.timerClass} mt-1">${formatDuration(getActiveElapsedMs(active, now))}</div>
               </div>
             ` : `
@@ -977,7 +1029,6 @@
       document.getElementById("dailyCycleDates").textContent = `IST ${getZoneDateKey(now, "Asia/Kolkata")} • EST ${getZoneDateKey(now, "America/New_York")}`;
       document.getElementById("logCountBadge").textContent = state.logs.length;
 
-      // Most productive job category today across all 17 categories (excluding pure "Break" unless only break exists)
       const categoryStats = {};
       JOB_CATEGORIES.forEach(cat => {
         categoryStats[cat] = { count: 0, totalMs: 0 };
@@ -1031,8 +1082,10 @@
         const theme = getTaskTheme(l.task);
         const pausedMs = getTotalPausedMs(l, now);
         const pausedDisplay = l.pausedTimeStr || (pausedMs > 0 ? formatDuration(pausedMs) : "-");
+        const hasValidAht = l.ahtMins !== null && l.ahtMins !== undefined && l.ahtMins !== "" && !Number.isNaN(Number(l.ahtMins));
+        const ahtDisplay = hasValidAht ? Number(l.ahtMins).toFixed(2) : "-";
 
-        let statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">${escapeHtml(l.status)}</span>`;
+        let statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">${escapeHtml(l.status || "Completed")}</span>`;
         if (l.status === "In Progress") {
           if (l.isPaused) {
             statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Paused</span>`;
@@ -1049,12 +1102,12 @@
             <td class="py-2 px-3 whitespace-nowrap">${escapeHtml(l.date)}</td>
             <td class="py-2 px-3 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(l.employee)}</td>
             <td class="py-2 px-3 font-semibold text-purple-900">${escapeHtml(l.task)}</td>
-            <td class="py-2 px-3 text-slate-600">${escapeHtml(l.description)}</td>
+            <td class="py-2 px-3 text-slate-700">${escapeHtml(l.description || "-")}</td>
             <td class="py-2 px-3 tabular-nums whitespace-nowrap">${formatTime(l.startTs)}</td>
             <td class="py-2 px-3 tabular-nums whitespace-nowrap text-amber-700 font-semibold">${escapeHtml(pausedDisplay)}</td>
             <td class="py-2 px-3 tabular-nums whitespace-nowrap">${l.endTs ? formatTime(l.endTs) : "-"}</td>
             <td class="py-2 px-3 font-bold tabular-nums whitespace-nowrap">${escapeHtml(l.totalTime || "-")}</td>
-            <td class="py-2 px-3 font-extrabold tabular-nums text-purple-700">${l.ahtMins !== null ? l.ahtMins : "-"}</td>
+            <td class="py-2 px-3 font-extrabold tabular-nums text-purple-700">${ahtDisplay}</td>
             <td class="py-2 px-3">${statusBadge}</td>
           </tr>
         `;
@@ -1432,16 +1485,18 @@
       state.logs.forEach(l => {
         const pausedMs = getTotalPausedMs(l, Date.now());
         const pausedStr = l.pausedTimeStr || (pausedMs > 0 ? formatDuration(pausedMs) : "00:00:00");
+        const hasValidAht = l.ahtMins !== null && l.ahtMins !== undefined && l.ahtMins !== "" && !Number.isNaN(Number(l.ahtMins));
+        const ahtVal = hasValidAht ? Number(l.ahtMins).toFixed(2) : "";
         const row = [
           l.date,
           l.employee,
           l.task,
-          l.description,
+          l.description || "-",
           formatTime(l.startTs),
           pausedStr,
           l.endTs ? formatTime(l.endTs) : "",
           l.totalTime || "",
-          l.ahtMins !== null ? l.ahtMins : "",
+          ahtVal,
           l.status
         ].map(v => `"${String(v).replace(/"/g, '""')}"`);
         csvRows.push(row.join(","));
@@ -1457,6 +1512,7 @@
 
     function renderAll() {
       renderTeamSelectors();
+      syncWorkstationInputsWithActiveLog();
       renderLiveBoard();
       renderKPIs();
       renderLogsTable();
