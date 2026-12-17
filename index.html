@@ -103,6 +103,9 @@
         <button onclick="switchTab('timesheet')" id="tab-timesheet" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-purple-200 hover:text-white whitespace-nowrap">
           Timesheet
         </button>
+        <button onclick="switchTab('ratings')" id="tab-ratings" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-purple-200 hover:text-white whitespace-nowrap">
+          Performance Rating
+        </button>
       </div>
     </div>
   </header>
@@ -470,7 +473,7 @@
       </div>
     </section>
 
-    <!-- TAB 4 (LAST TAB): MNC CORPORATE TIMESHEET & ATTENDANCE -->
+    <!-- TAB 4: MNC CORPORATE TIMESHEET & ATTENDANCE -->
     <section id="view-timesheet" class="hidden space-y-4">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
@@ -584,6 +587,40 @@
       </div>
     </section>
 
+    <!-- TAB 5: PROJECT PERFORMANCE RATING CARDS (ADMIN EDIT: AKSHAY & JANETH CARRILLO ONLY) -->
+    <section id="view-ratings" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-purple-700">Customer Project Scorecards</span>
+              <span id="ratingPermissionBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                View Mode
+              </span>
+            </div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">Project Performance Rating & Feedback</h3>
+            <p class="text-xs text-slate-500">Separate rating card per customer project with process dropdowns, start dates, ratings, and activity feedback.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="ratingProjectSelect" onchange="handleRatingProjectSelect()" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold bg-slate-50 min-w-[210px]"></select>
+            <button id="btnAddProjectCard" type="button" onclick="createNewProjectRatingCard()" class="bg-[#2e1065] hover:bg-purple-900 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-extrabold px-3.5 py-2 rounded-lg shadow-sm transition">
+              + New Project Card
+            </button>
+            <button id="btnDeleteProjectCard" type="button" onclick="deleteSelectedProjectCard()" class="bg-rose-50 hover:bg-rose-100 disabled:bg-slate-100 disabled:text-slate-400 text-rose-700 border border-rose-200 text-xs font-bold px-3 py-2 rounded-lg transition">
+              🗑️ Delete Card
+            </button>
+          </div>
+        </div>
+
+        <div id="ratingAccessNotice" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900 font-semibold">
+          🔒 Read-Only Access: Only <strong>Akshay</strong> and <strong>Janeth Carrillo</strong> can edit project scorecards, ratings, and feedback. Switch profile to Akshay or Janeth Carrillo to edit.
+        </div>
+
+        <div id="projectRatingCardContainer" class="space-y-4"></div>
+      </div>
+    </section>
+
   </main>
 
   <!-- EOD Summary Modal -->
@@ -652,6 +689,48 @@
       iceServers: [
         { urls: "stun:stun.l.google.com:19302" },
         { urls: "stun:stun1.l.google.com:19302" }
+      ]
+    };
+
+    const RATING_EDITORS = ["akshay", "janeth carrillo"];
+
+    const PROCESS_ACTIVITIES = {
+      "Replacement - Retail": [
+        "Roof Inspection (Buildertrend)",
+        "Estimate + Roof Report (PandaDoc)",
+        "1st F/U (Buildertrend)",
+        "2nd F/U (Buildertrend)",
+        "Job Start Pending (Buildertrend)",
+        "Job Start (Buildertrend)",
+        "Send Invoice + Report (PandaDoc)",
+        "Follow Up Payment (Buildertrend)",
+        "Paid Invoice (Outlook Email)",
+        "Post Repair Inspection (Buildertrend)"
+      ],
+      "Replacement - Insurance": [
+        "Roof Repair Inspection (Buildertrend)",
+        "Pending Ins. Approval (Buildertrend)",
+        "Adjuster Inspection (Buildertrend)",
+        "Review Ins. Xactimate Estimate (Buildertrend)",
+        "Job Start Pending (Buildertrend)",
+        "Job Start (Buildertrend)",
+        "Send Invoice + Roof Report (PandaDoc)",
+        "1st + 2nd Adjuster Follow Up",
+        "Follow Up Payment (Buildertrend)",
+        "Paid Invoice (Outlook Email)",
+        "Post Repair Inspection (Buildertrend)"
+      ],
+      "Repair": [
+        "Roof Repair Inspection (Buildertrend)",
+        "Estimate + Repair Report (PandaDoc)",
+        "1st F/U (Buildertrend)",
+        "2nd F/U (Buildertrend)",
+        "Job Start Pending (Buildertrend)",
+        "Job Start (Buildertrend)",
+        "Send Invoice + Repair Report (PandaDoc)",
+        "Follow Up Payment (Buildertrend)",
+        "Paid Invoice (Outlook Email)",
+        "Post Repair Inspection (Buildertrend)"
       ]
     };
 
@@ -746,6 +825,37 @@
         }
       });
       return list;
+    }
+
+    function canEditRatings() {
+      const u = String(state.currentUser || "").trim().toLowerCase();
+      return RATING_EDITORS.includes(u);
+    }
+
+    function createActivitiesForProcess(processType) {
+      const list = PROCESS_ACTIVITIES[processType] || PROCESS_ACTIVITIES["Replacement - Retail"];
+      return list.map(name => ({
+        name,
+        status: "Pending",
+        startDate: "",
+        rating: 0,
+        feedback: ""
+      }));
+    }
+
+    function createSampleProjectCard() {
+      const proc = "Replacement - Retail";
+      return {
+        id: "proj_sample_1",
+        projectName: "Sample Customer — Roof Project",
+        projectAddress: "Atlanta, GA",
+        startDate: "2026-12-10",
+        dueDate: "2026-12-24",
+        processType: proc,
+        overallRating: 5,
+        overallFeedback: "On-track project scorecard initialized.",
+        activities: createActivitiesForProcess(proc)
+      };
     }
 
     function getZoneDateKey(ts, timeZone) {
@@ -872,6 +982,8 @@
       return Math.max(0, savedPaused);
     }
 
+    const savedProjectCards = safeJsonParse("er_project_ratings", null);
+
     let state = {
       team: mergeDefaultTeam(safeJsonParse("er_team", null)),
       currentUser: localStorage.getItem("er_current_user") || "",
@@ -883,6 +995,8 @@
       presence: safeJsonParse("er_presence", {}),
       attendanceOverrides: safeJsonParse("er_attendance_overrides", {}),
       submittedWeeks: safeJsonParse("er_submitted_weeks", []),
+      projectRatings: Array.isArray(savedProjectCards) && savedProjectCards.length ? savedProjectCards : [createSampleProjectCard()],
+      selectedProjectId: localStorage.getItem("er_selected_project_id") || "proj_sample_1",
       callRoom: null,
       tsWeekOffset: 0,
       soundEnabled: localStorage.getItem("er_sound_enabled") !== "false",
@@ -902,6 +1016,259 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    // Project Performance Rating Functions
+    function getSelectedProjectCard() {
+      if (!Array.isArray(state.projectRatings) || !state.projectRatings.length) {
+        state.projectRatings = [createSampleProjectCard()];
+      }
+      let found = state.projectRatings.find(p => p.id === state.selectedProjectId);
+      if (!found) {
+        found = state.projectRatings[0];
+        state.selectedProjectId = found.id;
+      }
+      return found;
+    }
+
+    function handleRatingProjectSelect() {
+      const sel = document.getElementById("ratingProjectSelect");
+      if (!sel) return;
+      state.selectedProjectId = sel.value;
+      localStorage.setItem("er_selected_project_id", state.selectedProjectId);
+      renderProjectRatings();
+    }
+
+    function createNewProjectRatingCard() {
+      if (!canEditRatings()) {
+        alert("Only Akshay and Janeth Carrillo can create project cards.");
+        return;
+      }
+      const nameInput = prompt("Enter Customer / Project Name:");
+      if (!nameInput || !nameInput.trim()) return;
+      const addrInput = prompt("Enter Project Address:", "Atlanta, GA") || "Atlanta, GA";
+      const startInput = prompt("Enter Project Start Date (YYYY-MM-DD):", getZoneDateKey(Date.now(), "America/New_York")) || "";
+      const dueInput = prompt("Enter Project Due Date (YYYY-MM-DD):", "") || "";
+
+      const proc = "Replacement - Retail";
+      const newCard = {
+        id: "proj_" + Date.now(),
+        projectName: nameInput.trim(),
+        projectAddress: addrInput.trim(),
+        startDate: startInput.trim(),
+        dueDate: dueInput.trim(),
+        processType: proc,
+        overallRating: 5,
+        overallFeedback: "",
+        activities: createActivitiesForProcess(proc)
+      };
+
+      state.projectRatings.unshift(newCard);
+      state.selectedProjectId = newCard.id;
+      saveLocal();
+      renderProjectRatings();
+    }
+
+    function deleteSelectedProjectCard() {
+      if (!canEditRatings()) {
+        alert("Only Akshay and Janeth Carrillo can delete project cards.");
+        return;
+      }
+      if (state.projectRatings.length <= 1) {
+        alert("At least one project card must remain.");
+        return;
+      }
+      const proj = getSelectedProjectCard();
+      if (!confirm(`Delete project card "${proj.projectName}"?`)) return;
+      state.projectRatings = state.projectRatings.filter(p => p.id !== proj.id);
+      state.selectedProjectId = state.projectRatings[0].id;
+      saveLocal();
+      renderProjectRatings();
+    }
+
+    function updateProjectMetaField(field, value) {
+      if (!canEditRatings()) return;
+      const proj = getSelectedProjectCard();
+      proj[field] = value;
+      localStorage.setItem("er_project_ratings", JSON.stringify(state.projectRatings));
+      if (field === "projectName") {
+        renderProjectRatingsDropdown();
+      }
+      pushToCloud();
+    }
+
+    function updateProjectProcessType(newProcess) {
+      if (!canEditRatings()) return;
+      const proj = getSelectedProjectCard();
+      proj.processType = newProcess;
+      proj.activities = createActivitiesForProcess(newProcess);
+      saveLocal();
+      renderProjectRatings();
+    }
+
+    function updateActivityField(idx, field, value) {
+      if (!canEditRatings()) return;
+      const proj = getSelectedProjectCard();
+      if (!proj.activities || !proj.activities[idx]) return;
+      proj.activities[idx][field] = field === "rating" ? Number(value || 0) : value;
+      localStorage.setItem("er_project_ratings", JSON.stringify(state.projectRatings));
+      if (field === "rating") {
+        renderProjectRatings();
+      }
+      pushToCloud();
+    }
+
+    function renderProjectRatingsDropdown() {
+      const sel = document.getElementById("ratingProjectSelect");
+      if (!sel) return;
+      const current = getSelectedProjectCard();
+      sel.innerHTML = state.projectRatings.map(p =>
+        `<option value="${escapeHtml(p.id)}" ${p.id === current.id ? "selected" : ""}>${escapeHtml(p.projectName)} (${escapeHtml(p.processType)})</option>`
+      ).join("");
+    }
+
+    function renderProjectRatings() {
+      const container = document.getElementById("projectRatingCardContainer");
+      const badge = document.getElementById("ratingPermissionBadge");
+      const notice = document.getElementById("ratingAccessNotice");
+      const btnAdd = document.getElementById("btnAddProjectCard");
+      const btnDel = document.getElementById("btnDeleteProjectCard");
+      if (!container) return;
+
+      const editable = canEditRatings();
+      const disabledAttr = editable ? "" : "disabled";
+
+      if (badge) {
+        badge.textContent = editable ? "✏️ Edit Access: Enabled" : "👁️ Read-Only View";
+        badge.className = editable
+          ? "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300"
+          : "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200";
+      }
+      if (notice) notice.classList.toggle("hidden", editable);
+      if (btnAdd) btnAdd.disabled = !editable;
+      if (btnDel) btnDel.disabled = !editable;
+
+      renderProjectRatingsDropdown();
+
+      const proj = getSelectedProjectCard();
+      const acts = Array.isArray(proj.activities) ? proj.activities : [];
+      const ratedActs = acts.filter(a => Number(a.rating) > 0);
+      const avgActRating = ratedActs.length
+        ? (ratedActs.reduce((s, a) => s + Number(a.rating), 0) / ratedActs.length).toFixed(2)
+        : "0.00";
+      const doneCount = acts.filter(a => a.status === "Done").length;
+
+      const processOptions = Object.keys(PROCESS_ACTIVITIES)
+        .map(pName => `<option value="${escapeHtml(pName)}" ${proj.processType === pName ? "selected" : ""}>${escapeHtml(pName)}</option>`)
+        .join("");
+
+      const overallStarOptions = [0, 1, 2, 3, 4, 5]
+        .map(n => `<option value="${n}" ${Number(proj.overallRating) === n ? "selected" : ""}>${n === 0 ? "Not Rated" : "★".repeat(n) + ` (${n}/5)`}</option>`)
+        .join("");
+
+      const rowsHtml = acts.map((act, idx) => {
+        const stOpts = ["Pending", "Working on it", "Done", "Stuck"]
+          .map(st => `<option value="${st}" ${act.status === st ? "selected" : ""}>${st}</option>`)
+          .join("");
+        const rtOpts = [0, 1, 2, 3, 4, 5]
+          .map(r => `<option value="${r}" ${Number(act.rating) === r ? "selected" : ""}>${r === 0 ? "-" : `${r} ★`}</option>`)
+          .join("");
+
+        let stBadge = "bg-slate-100 text-slate-700 border-slate-200";
+        if (act.status === "Done") stBadge = "bg-emerald-100 text-emerald-800 border-emerald-300";
+        else if (act.status === "Working on it") stBadge = "bg-amber-100 text-amber-800 border-amber-300";
+        else if (act.status === "Stuck") stBadge = "bg-rose-100 text-rose-800 border-rose-300";
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-3 font-bold text-slate-900">${escapeHtml(act.name)}</td>
+            <td class="py-2 px-2">
+              <select ${disabledAttr} onchange="updateActivityField(${idx}, 'status', this.value)" class="text-[11px] font-bold px-2 py-1 rounded-lg border focus:outline-none ${stBadge}">
+                ${stOpts}
+              </select>
+            </td>
+            <td class="py-2 px-2">
+              <input ${disabledAttr} type="date" value="${escapeHtml(act.startDate || "")}" onchange="updateActivityField(${idx}, 'startDate', this.value)" class="rounded-lg border border-slate-300 px-2 py-1 text-[11px] font-semibold bg-white tabular-nums" />
+            </td>
+            <td class="py-2 px-2">
+              <select ${disabledAttr} onchange="updateActivityField(${idx}, 'rating', this.value)" class="rounded-lg border border-slate-300 px-2 py-1 text-[11px] font-extrabold text-amber-700 bg-white">
+                ${rtOpts}
+              </select>
+            </td>
+            <td class="py-2 px-3">
+              <input ${disabledAttr} type="text" value="${escapeHtml(act.feedback || "")}" oninput="updateActivityField(${idx}, 'feedback', this.value)" placeholder="Activity feedback / notes..." class="w-full min-w-[200px] rounded-lg border border-slate-300 px-2.5 py-1 text-xs bg-white" />
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Project Name</label>
+              <input ${disabledAttr} type="text" value="${escapeHtml(proj.projectName || "")}" oninput="updateProjectMetaField('projectName', this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-bold text-slate-900" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Project Address</label>
+              <input ${disabledAttr} type="text" value="${escapeHtml(proj.projectAddress || "")}" oninput="updateProjectMetaField('projectAddress', this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Project Start Date</label>
+              <input ${disabledAttr} type="date" value="${escapeHtml(proj.startDate || "")}" onchange="updateProjectMetaField('startDate', this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Project Due Date</label>
+              <input ${disabledAttr} type="date" value="${escapeHtml(proj.dueDate || "")}" onchange="updateProjectMetaField('dueDate', this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold tabular-nums" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end bg-white p-3.5 rounded-xl border border-slate-200">
+            <div>
+              <label class="block text-[11px] font-extrabold text-purple-800 mb-1">Process Type (Main Dropdown)</label>
+              <select ${disabledAttr} onchange="updateProjectProcessType(this.value)" class="w-full rounded-xl border border-purple-300 bg-purple-50/50 px-3 py-2 text-xs sm:text-sm font-extrabold text-purple-950">
+                ${processOptions}
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Overall Project Rating</label>
+              <select ${disabledAttr} onchange="updateProjectMetaField('overallRating', Number(this.value))" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-extrabold text-amber-700">
+                ${overallStarOptions}
+              </select>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
+              <div class="text-[10px] font-bold text-slate-500 uppercase">Activities Avg Rating</div>
+              <div class="text-sm font-extrabold text-purple-800 tabular-nums mt-0.5">${avgActRating} / 5.00 ★</div>
+            </div>
+            <div class="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2">
+              <div class="text-[10px] font-bold text-emerald-700 uppercase">Completed Steps</div>
+              <div class="text-sm font-extrabold text-emerald-900 tabular-nums mt-0.5">${doneCount} / ${acts.length} Done</div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Overall Project Feedback / Summary Notes</label>
+            <input ${disabledAttr} type="text" value="${escapeHtml(proj.overallFeedback || "")}" oninput="updateProjectMetaField('overallFeedback', this.value)" placeholder="Overall feedback on quality, turn-around, communication, or issues..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800" />
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-[#2e1065] text-white uppercase tracking-wider">
+                  <th class="py-2.5 px-3 min-w-[220px]">Process Activity (${escapeHtml(proj.processType)})</th>
+                  <th class="py-2.5 px-2">Status</th>
+                  <th class="py-2.5 px-2">Start Date</th>
+                  <th class="py-2.5 px-2">Rating</th>
+                  <th class="py-2.5 px-3">Feedback</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                ${rowsHtml}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
     }
 
     function ensureAudioContext() {
@@ -1460,6 +1827,8 @@
       localStorage.setItem("er_presence", JSON.stringify(state.presence));
       localStorage.setItem("er_attendance_overrides", JSON.stringify(state.attendanceOverrides));
       localStorage.setItem("er_submitted_weeks", JSON.stringify(state.submittedWeeks));
+      localStorage.setItem("er_project_ratings", JSON.stringify(state.projectRatings));
+      localStorage.setItem("er_selected_project_id", state.selectedProjectId);
       pushToCloud();
     }
 
@@ -1478,6 +1847,7 @@
             presence: state.presence,
             attendanceOverrides: state.attendanceOverrides,
             submittedWeeks: state.submittedWeeks,
+            projectRatings: state.projectRatings,
             callRoom: state.callRoom,
             updatedAt: Date.now()
           })
@@ -1522,6 +1892,9 @@
           if (Array.isArray(data.submittedWeeks)) {
             state.submittedWeeks = Array.from(new Set([...state.submittedWeeks, ...data.submittedWeeks]));
           }
+          if (Array.isArray(data.projectRatings) && data.projectRatings.length) {
+            state.projectRatings = data.projectRatings;
+          }
           if (data.presence && typeof data.presence === "object") {
             const mergedPresence = { ...data.presence };
             if (state.currentUser && state.presence[state.currentUser]) {
@@ -1553,6 +1926,7 @@
           localStorage.setItem("er_presence", JSON.stringify(state.presence));
           localStorage.setItem("er_attendance_overrides", JSON.stringify(state.attendanceOverrides));
           localStorage.setItem("er_submitted_weeks", JSON.stringify(state.submittedWeeks));
+          localStorage.setItem("er_project_ratings", JSON.stringify(state.projectRatings));
 
           lastSyncedAtTs = Date.now();
           renderAll();
@@ -2674,9 +3048,10 @@
 
     function switchTab(tab) {
       state.activeTab = tab;
-      ["live", "logs", "chat", "timesheet"].forEach(t => {
+      ["live", "logs", "chat", "timesheet", "ratings"].forEach(t => {
         document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById("tab-" + t);
+        if (!btn) return;
         if (t === tab) {
           btn.classList.add("border-b-2", "border-amber-400", "text-white");
           btn.classList.remove("border-transparent", "text-purple-200");
@@ -2688,6 +3063,9 @@
 
       if (tab === "timesheet") {
         renderTimesheet();
+      }
+      if (tab === "ratings") {
+        renderProjectRatings();
       }
       if (tab === "chat" && !document.hidden) {
         const seenChanged = markCurrentChannelAsSeen();
@@ -2812,7 +3190,8 @@
         exportedAt: new Date().toISOString(),
         team: state.team,
         logs: state.logs,
-        messages: state.messages
+        messages: state.messages,
+        projectRatings: state.projectRatings
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -2829,6 +3208,7 @@
       renderLiveBoard();
       renderKPIs();
       renderTimesheet();
+      renderProjectRatings();
       renderLogsTable();
       renderDmSidebar();
       renderChat();
