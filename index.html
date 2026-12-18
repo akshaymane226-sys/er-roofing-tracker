@@ -7,14 +7,30 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --er-navy: #0f2942;
+      --er-navy-dark: #091a2b;
+      --er-blue: #0284c7;
+      --er-crimson: #dc2626;
+      --er-canvas: #dfe7f0;
+    }
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #f4f6fa;
-      background-image: linear-gradient(180deg, rgba(46, 16, 101, 0.04) 0%, rgba(244, 246, 250, 1) 280px);
+      background-color: var(--er-canvas);
+      background-image:
+        linear-gradient(180deg, rgba(15, 41, 66, 0.10) 0%, rgba(223, 231, 240, 0.45) 260px, rgba(203, 214, 227, 0.90) 100%),
+        radial-gradient(rgba(15, 41, 66, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px;
+    }
+    main {
+      background: rgba(244, 247, 251, 0.86);
+      border-left: 1px solid rgba(15, 41, 66, 0.10);
+      border-right: 1px solid rgba(15, 41, 66, 0.10);
+      box-shadow: 0 0 48px rgba(15, 41, 66, 0.07);
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
     .bg-mode-normal { filter: none; }
     .bg-mode-blur { filter: blur(3px) contrast(1.04); transform: scale(1.03); }
     .bg-mode-slate { filter: contrast(1.16) brightness(0.92) saturate(0.85); }
@@ -25,9 +41,9 @@
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
   <!-- Incoming Call Alert Banner -->
-  <div id="incomingCallBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-md w-[94%] bg-slate-950 text-white border-2 border-emerald-400 rounded-2xl shadow-2xl p-4 flex items-center justify-between gap-3">
+  <div id="incomingCallBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-md w-[94%] bg-slate-950 text-white border-2 border-sky-400 rounded-2xl shadow-2xl p-4 flex items-center justify-between gap-3">
     <div class="min-w-0">
-      <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Incoming Call / Meeting</div>
+      <div class="text-[10px] font-extrabold uppercase tracking-wider text-sky-400">Incoming Call / Meeting</div>
       <div id="incomingCallTitle" class="text-sm font-extrabold text-white truncate mt-0.5">Teammate Calling...</div>
       <div id="incomingCallSub" class="text-[11px] text-slate-300 truncate">Click Accept to join</div>
     </div>
@@ -38,28 +54,31 @@
   </div>
 
   <!-- Toast / Alert Banner -->
-  <div id="toastBanner" class="hidden fixed top-20 right-4 z-50 max-w-sm w-full bg-slate-900 text-white border-l-4 border-amber-400 rounded-xl shadow-2xl p-3.5 flex items-start justify-between gap-3">
+  <div id="toastBanner" class="hidden fixed top-20 right-4 z-50 max-w-sm w-full bg-[#0f2942] text-white border-l-4 border-sky-400 rounded-xl shadow-2xl p-3.5 flex items-start justify-between gap-3">
     <div class="min-w-0">
-      <div id="toastTitle" class="text-xs font-extrabold text-amber-300 truncate">New Message</div>
+      <div id="toastTitle" class="text-xs font-extrabold text-sky-300 truncate">New Message</div>
       <div id="toastBody" class="text-xs text-slate-200 mt-0.5 break-words"></div>
     </div>
     <button onclick="hideToast()" class="text-slate-400 hover:text-white text-xs font-bold shrink-0">✕</button>
   </div>
 
   <!-- Header -->
-  <header id="mainHeader" class="bg-[#2e1065] text-white shadow-lg sticky top-0 z-30">
+  <header id="mainHeader" class="bg-[#0f2942] text-white shadow-lg sticky top-0 z-30 border-b border-sky-500/20">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div id="brandBadge" class="w-10 h-10 rounded-xl bg-amber-400 text-[#2e1065] flex items-center justify-center font-extrabold text-lg shadow">ER</div>
+        <div id="brandBadge" class="h-11 min-w-[46px] px-1.5 rounded-xl bg-white flex items-center justify-center shadow ring-1 ring-sky-300/40 overflow-hidden">
+          <img src="er-logo.png" alt="ER Roofing Specialist Logo" class="h-9 w-auto object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <span class="hidden w-full h-full items-center justify-center font-extrabold text-sm text-[#0f2942]">ER</span>
+        </div>
         <div>
           <h1 class="text-sm sm:text-base font-extrabold tracking-wide uppercase">ER Roofing Specialist</h1>
-          <p class="text-[11px] text-purple-200">Live Team Time & Motion (AHT) Command Center</p>
+          <p class="text-[11px] text-sky-200">Live Team Time & Motion (AHT) Command Center</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3 text-xs">
         <div class="bg-white/10 border border-white/15 rounded-lg px-2.5 py-1.5">
-          <div class="text-[10px] uppercase tracking-wider text-purple-200">Hyderabad (IST)</div>
+          <div class="text-[10px] uppercase tracking-wider text-sky-200">Hyderabad (IST)</div>
           <div id="clockIST" class="font-bold tabular-nums text-white">--:--:--</div>
         </div>
         <div class="bg-white/10 border border-white/15 rounded-lg px-2.5 py-1.5">
@@ -74,23 +93,23 @@
           <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
           <span id="syncLabel">Cloud Live Synced</span>
         </button>
-        <button onclick="openProfileModal()" class="flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg bg-white text-[#2e1065] hover:bg-purple-50 transition shadow-sm">
+        <button onclick="openProfileModal()" class="flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg bg-white text-[#0f2942] hover:bg-sky-50 transition shadow-sm">
           <span id="headerUserBadge">Select Profile</span>
           <span class="text-[10px] text-slate-500">▼</span>
         </button>
       </div>
     </div>
 
-    <div class="bg-[#1e0a45] border-t border-white/10">
+    <div class="bg-[#091a2b] border-t border-white/10">
       <div class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto">
-        <button onclick="switchTab('live')" id="tab-live" class="tab-btn px-4 py-2.5 text-xs font-bold border-b-2 border-amber-400 text-white whitespace-nowrap">Live Tracker & Team View</button>
-        <button onclick="switchTab('logs')" id="tab-logs" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-purple-200 hover:text-white whitespace-nowrap">Activity Logs & Export (<span id="logCountBadge">0</span>)</button>
-        <button onclick="switchTab('chat')" id="tab-chat" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-purple-200 hover:text-white whitespace-nowrap flex items-center gap-1.5">
+        <button onclick="switchTab('live')" id="tab-live" class="tab-btn px-4 py-2.5 text-xs font-bold border-b-2 border-sky-400 text-white whitespace-nowrap">Live Tracker & Team View</button>
+        <button onclick="switchTab('logs')" id="tab-logs" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Activity Logs & Export (<span id="logCountBadge">0</span>)</button>
+        <button onclick="switchTab('chat')" id="tab-chat" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-1.5">
           Internal Team Chat, DMs & Calls
-          <span id="chatCountBadge" class="hidden bg-amber-400 text-[#2e1065] text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
+          <span id="chatCountBadge" class="hidden bg-sky-400 text-[#091a2b] text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
         </button>
-        <button onclick="switchTab('timesheet')" id="tab-timesheet" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-purple-200 hover:text-white whitespace-nowrap">Timesheet</button>
-        <button onclick="switchTab('ratings')" id="tab-ratings" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-purple-200 hover:text-white whitespace-nowrap">Project ranking</button>
+        <button onclick="switchTab('timesheet')" id="tab-timesheet" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Timesheet</button>
+        <button onclick="switchTab('ratings')" id="tab-ratings" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Project ranking</button>
       </div>
     </div>
   </header>
@@ -100,28 +119,28 @@
 
     <!-- TAB 1: LIVE TRACKER -->
     <section id="view-live" class="space-y-5">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+      <div class="bg-white rounded-2xl shadow-[0_1px_3px_rgba(15,41,66,0.08)] border border-slate-200/90 p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-200/80">
           <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-purple-700">Your Workstation</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700">Your Workstation</span>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Active Task Timer</h2>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <button type="button" onclick="quickStartCategory('Team Meeting')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">+ Quick Meeting</button>
             <button type="button" onclick="quickStartCategory('Break')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">+ Quick Break</button>
             <span id="pauseStatusPill" class="hidden text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300">⏸ PAUSED</span>
-            <div id="activeTimerDisplay" class="text-2xl sm:text-3xl font-extrabold tabular-nums text-slate-800 bg-slate-100 px-4 py-1.5 rounded-xl border border-slate-200">00:00:00</div>
+            <div id="activeTimerDisplay" class="text-2xl sm:text-3xl font-extrabold tabular-nums text-[#0f2942] bg-slate-100 px-4 py-1.5 rounded-xl border border-slate-300/80">00:00:00</div>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Active User</label>
-            <select id="userSelect" onchange="handleUserChange()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600"></select>
+            <select id="userSelect" onchange="handleUserChange()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-600"></select>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Task / Job Category</label>
-            <select id="taskSelect" onchange="handleTaskChange()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600">
+            <select id="taskSelect" onchange="handleTaskChange()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-600">
               <option value="Buildertrend Job Entry">Buildertrend Job Entry</option>
               <option value="CompanyCam Photo Upload">CompanyCam Photo Upload</option>
               <option value="CompanyCam Report">CompanyCam Report</option>
@@ -143,7 +162,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Job Ref / Description (Live Sync)</label>
-            <input id="descInput" type="text" oninput="handleLiveDescriptionInput()" onkeydown="handleDescKeydown(event)" placeholder="e.g., Job #1042 - Smith Roof" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600" />
+            <input id="descInput" type="text" oninput="handleLiveDescriptionInput()" onkeydown="handleDescKeydown(event)" placeholder="e.g., Job #1042 - Smith Roof" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-600" />
           </div>
           <div class="flex items-end gap-1.5 sm:gap-2">
             <button id="startBtn" onclick="startTask()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-extrabold text-xs sm:text-sm py-2.5 px-2.5 rounded-xl shadow transition">▶ START</button>
@@ -155,36 +174,36 @@
 
       <!-- KPIs -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-[0_1px_3px_rgba(15,41,66,0.06)]">
           <div class="text-xs font-semibold text-slate-500">Today's Logs (IST/EST)</div>
           <div id="kpiTotal" class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">0</div>
           <div id="kpiAllTimeTotalSub" class="text-[11px] text-slate-400 mt-0.5 tabular-nums">All-time logs: 0</div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-[0_1px_3px_rgba(15,41,66,0.06)]">
           <div class="text-xs font-semibold text-slate-500">Completed Today</div>
           <div id="kpiCompleted" class="text-2xl font-extrabold text-emerald-600 mt-1 tabular-nums">0</div>
           <div id="kpiAllTimeCompletedSub" class="text-[11px] text-slate-400 mt-0.5 tabular-nums">All-time completed: 0</div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-[0_1px_3px_rgba(15,41,66,0.06)]">
           <div class="text-xs font-semibold text-slate-500">In Progress / Paused</div>
           <div id="kpiInProgress" class="text-2xl font-extrabold text-amber-600 mt-1 tabular-nums">0</div>
           <div class="text-[11px] text-slate-400 mt-0.5">Active timers right now</div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-[0_1px_3px_rgba(15,41,66,0.06)]">
           <div class="text-xs font-semibold text-slate-500">Overall AHT (All-Time)</div>
-          <div id="kpiAht" class="text-2xl font-extrabold text-purple-700 mt-1 tabular-nums">0.00</div>
+          <div id="kpiAht" class="text-2xl font-extrabold text-[#0284c7] mt-1 tabular-nums">0.00</div>
           <div class="text-[11px] text-slate-400 mt-0.5">Mins across all completed logs</div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <div class="bg-white rounded-2xl p-4 border border-indigo-200 shadow-sm flex items-center justify-between gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-sky-200 shadow-[0_1px_3px_rgba(15,41,66,0.06)] flex items-center justify-between gap-3">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-xs font-bold text-indigo-800">Today's Overall AHT (Mins)</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Resets Daily IST & EST</span>
+              <span class="text-xs font-bold text-[#0f2942]">Today's Overall AHT (Mins)</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">Resets Daily IST & EST</span>
             </div>
-            <div id="kpiTodayAht" class="text-2xl font-extrabold text-indigo-700 mt-1 tabular-nums">0.00</div>
+            <div id="kpiTodayAht" class="text-2xl font-extrabold text-[#0284c7] mt-1 tabular-nums">0.00</div>
             <div id="kpiTodayWindowSub" class="text-[11px] text-slate-400 mt-0.5">Today's completed tasks: 0</div>
           </div>
           <div class="text-right text-[10px] text-slate-500 bg-slate-50 px-2.5 py-2 rounded-xl border border-slate-200/80 shrink-0">
@@ -193,7 +212,7 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-sm flex items-center justify-between gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-[0_1px_3px_rgba(15,41,66,0.06)] flex items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-xs font-bold text-emerald-800">Most Productive Job Today</span>
@@ -205,7 +224,7 @@
           <div id="kpiTopJobBadge" class="shrink-0 text-xs font-extrabold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 tabular-nums">0 jobs</div>
         </div>
 
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-[0_1px_3px_rgba(15,41,66,0.06)] flex flex-col justify-between">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-800">Today's Time Breakdown</span>
             <span class="text-[10px] font-semibold text-slate-400">IST & EST Today</span>
@@ -228,18 +247,18 @@
       </div>
 
       <!-- Live Team Grid -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5">
+      <div class="bg-white rounded-2xl shadow-[0_1px_3px_rgba(15,41,66,0.08)] border border-slate-200/90 p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Live Manager View (Janeth Ma'am)</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700">Live Manager View (Janeth Ma'am)</span>
             <h3 class="text-base font-extrabold text-slate-900">Who's Working Right Now</h3>
           </div>
           <div class="flex items-center gap-2 sm:gap-3 text-[11px] font-semibold text-slate-500 flex-wrap">
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>Available</span>
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>Away</span>
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-400 inline-block"></span>Offline</span>
-            <button onclick="openEodModal()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100">📋 EOD Summary</button>
-            <button onclick="addNewMemberPrompt()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100">+ Add Team Member</button>
+            <button onclick="openEodModal()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-sky-50 text-[#0f2942] border border-sky-200 hover:bg-sky-100">📋 EOD Summary</button>
+            <button onclick="addNewMemberPrompt()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#0f2942] text-white hover:bg-[#163a5c]">+ Add Team Member</button>
           </div>
         </div>
         <div id="liveTeamGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
@@ -248,7 +267,7 @@
 
     <!-- TAB 2: ACTIVITY LOGS -->
     <section id="view-logs" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5">
+      <div class="bg-white rounded-2xl shadow-[0_1px_3px_rgba(15,41,66,0.08)] border border-slate-200/90 p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h3 class="text-base font-extrabold text-slate-900">Detailed Time & Motion Logs</h3>
@@ -264,7 +283,7 @@
               <option value="ALL">All Employees</option>
             </select>
             <button onclick="resetLogFilters()" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Reset</button>
-            <button onclick="exportCSV()" class="bg-[#2e1065] hover:bg-purple-900 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow-sm">⬇ Export CSV</button>
+            <button onclick="exportCSV()" class="bg-[#0f2942] hover:bg-[#163a5c] text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow-sm">⬇ Export CSV</button>
             <button onclick="exportJsonSnapshot()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-lg shadow-sm">💾 JSON Backup</button>
           </div>
         </div>
@@ -272,7 +291,7 @@
         <div class="overflow-x-auto rounded-xl border border-slate-200">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
-              <tr class="bg-[#1e3a8a] text-white uppercase tracking-wider">
+              <tr class="bg-[#0f2942] text-white uppercase tracking-wider">
                 <th class="py-2.5 px-3">Date</th>
                 <th class="py-2.5 px-3">Employee</th>
                 <th class="py-2.5 px-3">Task Name</th>
@@ -303,7 +322,7 @@
             </div>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
-            <select id="bgEffectSelect" onchange="changeCallBackground(this.value)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-amber-300 focus:outline-none">
+            <select id="bgEffectSelect" onchange="changeCallBackground(this.value)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-sky-300 focus:outline-none">
               <option value="normal">🖼️ BG: Normal</option>
               <option value="blur">🌫️ BG: Soft Blur</option>
               <option value="slate">🏢 BG: Studio Slate</option>
@@ -312,7 +331,7 @@
             </select>
             <button type="button" id="btnToggleMic" onclick="toggleCallMic()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">🎤 Mic ON</button>
             <button type="button" id="btnToggleCam" onclick="toggleCallCam()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">📹 Cam ON</button>
-            <button type="button" onclick="shareScreenInCall()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-xs font-bold">🖥️ Share Screen</button>
+            <button type="button" onclick="shareScreenInCall()" class="px-3 py-1.5 rounded-lg bg-[#0284c7] hover:bg-sky-700 text-xs font-bold">🖥️ Share Screen</button>
             <button type="button" onclick="hangUpCall()" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">📵 End Call</button>
           </div>
         </div>
@@ -329,40 +348,40 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden grid grid-cols-1 md:grid-cols-4 min-h-[520px]">
-        <div class="bg-slate-900 text-white p-4 flex flex-col gap-4">
-          <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-2.5 space-y-2">
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Group Call & Meeting</div>
+      <div class="bg-white rounded-2xl shadow-[0_1px_3px_rgba(15,41,66,0.08)] border border-slate-200/90 overflow-hidden grid grid-cols-1 md:grid-cols-4 min-h-[520px]">
+        <div class="bg-[#0f2942] text-white p-4 flex flex-col gap-4">
+          <div class="bg-white/10 border border-white/15 rounded-xl p-2.5 space-y-2">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-sky-300">Group Call & Meeting</div>
             <div class="grid grid-cols-2 gap-1.5">
               <button type="button" onclick="startGroupCall(false)" class="py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition">📞 Group Call</button>
-              <button type="button" onclick="startGroupCall(true)" class="py-1.5 px-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold transition">🎥 Video Meet</button>
+              <button type="button" onclick="startGroupCall(true)" class="py-1.5 px-2 rounded-lg bg-[#0284c7] hover:bg-sky-700 text-white text-[11px] font-extrabold transition">🎥 Video Meet</button>
             </div>
           </div>
 
           <div>
-            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Team Channels</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-2">Team Channels</div>
             <div class="space-y-1">
-              <button onclick="switchChannel('general-ops')" id="ch-general-ops" class="ch-btn w-full text-left px-3 py-2 rounded-lg text-xs font-bold bg-purple-700 text-white flex items-center justify-between">
+              <button onclick="switchChannel('general-ops')" id="ch-general-ops" class="ch-btn w-full text-left px-3 py-2 rounded-lg text-xs font-bold bg-[#0284c7] text-white flex items-center justify-between">
                 <span># general-ops</span>
-                <span id="badge-general-ops" class="hidden text-[10px] px-1.5 py-0.2 rounded-full bg-amber-400 text-[#2e1065] font-extrabold">0</span>
+                <span id="badge-general-ops" class="hidden text-[10px] px-1.5 py-0.2 rounded-full bg-amber-300 text-[#0f2942] font-extrabold">0</span>
               </button>
-              <button onclick="switchChannel('atlanta-field')" id="ch-atlanta-field" class="ch-btn w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 flex items-center justify-between">
+              <button onclick="switchChannel('atlanta-field')" id="ch-atlanta-field" class="ch-btn w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-200 hover:bg-white/10 flex items-center justify-between">
                 <span># atlanta-field</span>
-                <span id="badge-atlanta-field" class="hidden text-[10px] px-1.5 py-0.2 rounded-full bg-amber-400 text-[#2e1065] font-extrabold">0</span>
+                <span id="badge-atlanta-field" class="hidden text-[10px] px-1.5 py-0.2 rounded-full bg-amber-300 text-[#0f2942] font-extrabold">0</span>
               </button>
-              <button onclick="switchChannel('hyd-coordination')" id="ch-hyd-coordination" class="ch-btn w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 flex items-center justify-between">
+              <button onclick="switchChannel('hyd-coordination')" id="ch-hyd-coordination" class="ch-btn w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-200 hover:bg-white/10 flex items-center justify-between">
                 <span># hyd-coordination</span>
-                <span id="badge-hyd-coordination" class="hidden text-[10px] px-1.5 py-0.2 rounded-full bg-amber-400 text-[#2e1065] font-extrabold">0</span>
+                <span id="badge-hyd-coordination" class="hidden text-[10px] px-1.5 py-0.2 rounded-full bg-amber-300 text-[#0f2942] font-extrabold">0</span>
               </button>
             </div>
           </div>
 
-          <div class="border-t border-slate-800 pt-3 flex-1 flex flex-col min-h-0">
+          <div class="border-t border-white/15 pt-3 flex-1 flex flex-col min-h-0">
             <div class="flex items-center justify-between mb-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Direct Messages & Calls</span>
-              <span class="text-[10px] text-slate-400">🟢 Avail • 🟡 Away • ⚫ Off</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Direct Messages & Calls</span>
+              <span class="text-[10px] text-slate-300">🟢 Avail • 🟡 Away • ⚫ Off</span>
             </div>
-            <input id="dmSearchInput" type="text" oninput="renderDmSidebar()" placeholder="🔍 Search name to DM/Call..." class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-400 mb-2" />
+            <input id="dmSearchInput" type="text" oninput="renderDmSidebar()" placeholder="🔍 Search name to DM/Call..." class="w-full rounded-lg bg-[#091a2b] border border-white/15 px-2.5 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-sky-400 mb-2" />
             <div id="dmUserList" class="space-y-1 overflow-y-auto max-h-[240px] pr-0.5"></div>
           </div>
         </div>
@@ -375,7 +394,7 @@
             </div>
             <div class="flex items-center gap-2 flex-wrap">
               <button type="button" onclick="triggerContextualCall(false)" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition">📞 Audio Call</button>
-              <button type="button" onclick="triggerContextualCall(true)" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 transition">📹 Video Call</button>
+              <button type="button" onclick="triggerContextualCall(true)" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-sky-50 text-[#0f2942] border border-sky-200 hover:bg-sky-100 transition">📹 Video Call</button>
               <button onclick="clearCurrentChat()" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">🗑️ Clear Chat</button>
             </div>
           </div>
@@ -391,9 +410,9 @@
           </div>
 
           <form onsubmit="sendChatMessage(event)" class="p-3 border-t border-slate-200 bg-slate-50 flex items-center gap-2">
-            <button type="button" onclick="toggleEmojiPicker()" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-amber-50 text-base leading-none transition">😊</button>
-            <input id="chatInput" type="text" placeholder="Type a message..." class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-purple-600" />
-            <button type="submit" class="bg-[#2e1065] hover:bg-purple-900 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl">Send</button>
+            <button type="button" onclick="toggleEmojiPicker()" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-sky-50 text-base leading-none transition">😊</button>
+            <input id="chatInput" type="text" placeholder="Type a message..." class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-600" />
+            <button type="submit" class="bg-[#0f2942] hover:bg-[#163a5c] text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl">Send</button>
           </form>
         </div>
       </div>
@@ -401,11 +420,11 @@
 
     <!-- TAB 4: TIMESHEET -->
     <section id="view-timesheet" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 space-y-4">
+      <div class="bg-white rounded-2xl shadow-[0_1px_3px_rgba(15,41,66,0.08)] border border-slate-200/90 p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-purple-700">MNC Timecard & Attendance</span>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700">MNC Timecard & Attendance</span>
               <span id="tsStatusBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">● Draft / Open</span>
             </div>
             <h3 id="tsWeekRangeTitle" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">Timesheet</h3>
@@ -424,7 +443,7 @@
 
         <div class="overflow-x-auto rounded-xl border border-slate-200">
           <table class="w-full text-left border-collapse text-xs">
-            <thead><tr id="tsAttendanceHeaderRow" class="bg-[#2e1065] text-white uppercase tracking-wider"></tr></thead>
+            <thead><tr id="tsAttendanceHeaderRow" class="bg-[#0f2942] text-white uppercase tracking-wider"></tr></thead>
             <tbody id="tsAttendanceBody" class="divide-y divide-slate-200 bg-white"></tbody>
           </table>
         </div>
@@ -442,9 +461,9 @@
             <div class="text-[11px] font-bold text-rose-700">Meeting / Break</div>
             <div id="tsWeekNonWorkHours" class="text-xl font-extrabold text-rose-900 tabular-nums mt-0.5">00:00:00</div>
           </div>
-          <div class="rounded-xl bg-purple-50 border border-purple-200 p-3.5">
-            <div class="text-[11px] font-bold text-purple-700">Weekly Avg AHT</div>
-            <div id="tsWeekAvgAht" class="text-xl font-extrabold text-purple-900 tabular-nums mt-0.5">0.00m</div>
+          <div class="rounded-xl bg-sky-50 border border-sky-200 p-3.5">
+            <div class="text-[11px] font-bold text-[#0f2942]">Weekly Avg AHT</div>
+            <div id="tsWeekAvgAht" class="text-xl font-extrabold text-[#0284c7] tabular-nums mt-0.5">0.00m</div>
           </div>
         </div>
 
@@ -460,11 +479,11 @@
 
     <!-- TAB 5: PROJECT RANKING -->
     <section id="view-ratings" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 space-y-4">
+      <div class="bg-white rounded-2xl shadow-[0_1px_3px_rgba(15,41,66,0.08)] border border-slate-200/90 p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-purple-700">Customer Project Profiles & Reports</span>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700">Customer Project Profiles & Reports</span>
               <span id="ratingPermissionBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">View Mode</span>
             </div>
             <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">Project ranking</h3>
@@ -473,7 +492,7 @@
 
           <div class="flex flex-wrap items-center gap-2">
             <select id="ratingProjectSelect" onchange="handleRatingProjectSelect()" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold bg-slate-50 min-w-[210px]"></select>
-            <button id="btnAddProjectCard" type="button" onclick="openNewProjectModal()" class="bg-[#2e1065] hover:bg-purple-900 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-extrabold px-3.5 py-2 rounded-lg shadow-sm transition">+ Add a new project</button>
+            <button id="btnAddProjectCard" type="button" onclick="openNewProjectModal()" class="bg-[#0f2942] hover:bg-[#163a5c] disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-extrabold px-3.5 py-2 rounded-lg shadow-sm transition">+ Add a new project</button>
             <button id="btnDeleteProjectCard" type="button" onclick="deleteSelectedProjectCard()" class="bg-rose-50 hover:bg-rose-100 disabled:bg-slate-100 disabled:text-slate-400 text-rose-700 border border-rose-200 text-xs font-bold px-3 py-2 rounded-lg transition">🗑️ Delete Card</button>
             <button id="btnDeleteAllProjects" type="button" onclick="deleteAllProjectCards()" class="bg-rose-600 hover:bg-rose-700 disabled:bg-slate-100 disabled:text-slate-400 text-white text-xs font-bold px-3 py-2 rounded-lg transition">Delete All</button>
           </div>
@@ -541,7 +560,7 @@
       <pre id="eodSummaryText" class="bg-slate-900 text-slate-100 rounded-xl p-4 text-xs whitespace-pre-wrap font-mono leading-relaxed max-h-[340px] overflow-y-auto"></pre>
       <div class="flex justify-end gap-2">
         <button onclick="closeEodModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100">Close</button>
-        <button onclick="copyEodSummary()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700">📋 Copy Report</button>
+        <button onclick="copyEodSummary()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#0284c7] hover:bg-sky-700">📋 Copy Report</button>
       </div>
     </div>
   </div>
@@ -549,7 +568,7 @@
   <div id="profileModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div>
-        <span class="text-[11px] font-bold uppercase tracking-wider text-purple-700">ER Roofing Specialist</span>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700">ER Roofing Specialist</span>
         <h2 class="text-xl font-extrabold text-slate-900">Select Your Team Profile</h2>
       </div>
       <div id="profileCardsList" class="grid grid-cols-1 gap-2 max-h-[320px] overflow-y-auto"></div>
@@ -866,9 +885,9 @@
         return `<tr class="${isSub?"bg-slate-50/70":"hover:bg-slate-50"}"><td class="py-2 px-3 ${isSub?"pl-7 text-slate-700 font-semibold":"font-bold text-slate-900"}">${escapeHtml(act.name)} ${act.sla24h?`<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-extrabold">24h SLA</span>`:""}</td><td class="py-2 px-2"><select ${dis} onchange="updateActivityField(${idx},'employee',this.value)" class="rounded-lg border border-slate-300 px-2 py-1 text-[11px] font-bold bg-white min-w-[135px]">${empOpts}</select></td><td class="py-2 px-2"><select ${dis} onchange="updateActivityField(${idx},'status',this.value)" class="text-[11px] font-bold px-2 py-1 rounded-lg border ${stBadge}">${stOpts}</select></td><td class="py-2 px-2"><input ${dis} type="date" value="${escapeHtml(act.startDate||"")}" onchange="updateActivityField(${idx},'startDate',this.value)" class="rounded-lg border border-slate-300 px-2 py-1 text-[11px] bg-white tabular-nums" /></td><td class="py-2 px-2"><select ${dis} onchange="updateActivityField(${idx},'rating',this.value)" class="rounded-lg border border-slate-300 px-2 py-1 text-[11px] font-extrabold text-amber-700 bg-white">${rtOpts}</select></td><td class="py-2 px-3"><input ${dis} type="text" value="${escapeHtml(act.feedback||"")}" oninput="updateActivityField(${idx},'feedback',this.value)" placeholder="Feedback..." class="w-full min-w-[180px] rounded-lg border border-slate-300 px-2.5 py-1 text-xs bg-white" /></td></tr>`;
       }).join("");
 
-      const historyHtml = history.length ? history.map((h,hIdx)=>`<div class="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2"><div><span class="text-sm font-extrabold text-slate-900">${escapeHtml(h.projectName||proj.projectName)}</span><span class="text-[11px] text-slate-500 ml-2">• ${escapeHtml(h.submittedAt)} by <strong>${escapeHtml(h.submittedBy)}</strong> (${escapeHtml(h.processType)})</span></div><div class="flex items-center gap-2 text-xs font-extrabold flex-wrap"><span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Overall: ${Number(h.overallRating||0)}/5 ★</span><span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800">Avg Act: ${escapeHtml(h.avgActivityRating)}/5 ★</span>${editable?`<button type="button" onclick="loadSnapshotIntoEditor(${hIdx})" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200">📂 Load Into Editor</button>`:""}<button type="button" onclick="sendProjectRankingEmailDraft(${hIdx})" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200">📧 Gmail Draft</button></div></div>${h.overallFeedback?`<div class="text-xs text-slate-700 italic">"${escapeHtml(h.overallFeedback)}"</div>`:""}<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-1">${(h.ratedItems||[]).filter(it=>it.rating>0||it.status!=="Pending"||it.employee!=="-").map(it=>`<div class="rounded-lg bg-slate-50 border border-slate-200/80 px-2.5 py-2 text-[11px]"><div class="font-bold text-slate-800 truncate">${escapeHtml(it.name)}</div><div class="text-slate-600 mt-0.5">Emp: <strong>${escapeHtml(it.employee)}</strong> • <span class="text-amber-700 font-bold">${it.rating?it.rating+" ★":"-"}</span> • ${escapeHtml(it.status)}</div>${it.feedback&&it.feedback!=="-"?`<div class="text-slate-500 truncate mt-0.5">${escapeHtml(it.feedback)}</div>`:""}</div>`).join("")}</div></div>`).join("") : `<div class="text-xs text-slate-400 italic py-3">No submitted reviews yet for this project.</div>`;
+      const historyHtml = history.length ? history.map((h,hIdx)=>`<div class="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2"><div><span class="text-sm font-extrabold text-slate-900">${escapeHtml(h.projectName||proj.projectName)}</span><span class="text-[11px] text-slate-500 ml-2">• ${escapeHtml(h.submittedAt)} by <strong>${escapeHtml(h.submittedBy)}</strong> (${escapeHtml(h.processType)})</span></div><div class="flex items-center gap-2 text-xs font-extrabold flex-wrap"><span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Overall: ${Number(h.overallRating||0)}/5 ★</span><span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-[#0f2942]">Avg Act: ${escapeHtml(h.avgActivityRating)}/5 ★</span>${editable?`<button type="button" onclick="loadSnapshotIntoEditor(${hIdx})" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-[#0f2942] border border-sky-200">📂 Load Into Editor</button>`:""}<button type="button" onclick="sendProjectRankingEmailDraft(${hIdx})" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200">📧 Gmail Draft</button></div></div>${h.overallFeedback?`<div class="text-xs text-slate-700 italic">"${escapeHtml(h.overallFeedback)}"</div>`:""}<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-1">${(h.ratedItems||[]).filter(it=>it.rating>0||it.status!=="Pending"||it.employee!=="-").map(it=>`<div class="rounded-lg bg-slate-50 border border-slate-200/80 px-2.5 py-2 text-[11px]"><div class="font-bold text-slate-800 truncate">${escapeHtml(it.name)}</div><div class="text-slate-600 mt-0.5">Emp: <strong>${escapeHtml(it.employee)}</strong> • <span class="text-amber-700 font-bold">${it.rating?it.rating+" ★":"-"}</span> • ${escapeHtml(it.status)}</div>${it.feedback&&it.feedback!=="-"?`<div class="text-slate-500 truncate mt-0.5">${escapeHtml(it.feedback)}</div>`:""}</div>`).join("")}</div></div>`).join("") : `<div class="text-xs text-slate-400 italic py-3">No submitted reviews yet for this project.</div>`;
 
-      container.innerHTML = `<div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 space-y-4"><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Project Name</label><input ${dis} type="text" value="${escapeHtml(proj.projectName||"")}" oninput="updateProjectMetaField('projectName',this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-bold" /></div><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Project Address</label><input ${dis} type="text" value="${escapeHtml(proj.projectAddress||"")}" oninput="updateProjectMetaField('projectAddress',this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm" /></div><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Project Lead</label><select ${dis} onchange="updateProjectMetaField('leadEmployee',this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold">${leadOpts}</select></div><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Start Date</label><input ${dis} type="date" value="${escapeHtml(proj.startDate||"")}" onchange="updateProjectMetaField('startDate',this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm tabular-nums" /></div><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Due Date</label><input ${dis} type="date" value="${escapeHtml(proj.dueDate||"")}" onchange="updateProjectMetaField('dueDate',this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm tabular-nums" /></div></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end bg-white p-3.5 rounded-xl border border-slate-200"><div><label class="block text-[11px] font-extrabold text-purple-800 mb-1">Process Type (Main Dropdown)</label><select ${dis} onchange="updateProjectProcessType(this.value)" class="w-full rounded-xl border border-purple-300 bg-purple-50/50 px-3 py-2 text-xs sm:text-sm font-extrabold text-purple-950">${procOpts}</select></div><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Overall Project Rating</label><select ${dis} onchange="updateProjectMetaField('overallRating',Number(this.value))" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-extrabold text-amber-700">${starOpts}</select></div><div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2"><div class="text-[10px] font-bold text-slate-500 uppercase">Activities Avg Rating</div><div class="text-sm font-extrabold text-purple-800 tabular-nums mt-0.5">${avgAct} / 5.00 ★</div></div><div class="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2"><div class="text-[10px] font-bold text-emerald-700 uppercase">Completed Steps</div><div class="text-sm font-extrabold text-emerald-900 tabular-nums mt-0.5">${doneCount} / ${acts.length} Done</div></div></div><div class="grid grid-cols-1 lg:grid-cols-6 gap-3 items-end"><div class="lg:col-span-4"><label class="block text-[11px] font-bold text-slate-600 mb-1">Overall Project Feedback</label><input ${dis} type="text" value="${escapeHtml(proj.overallFeedback||"")}" oninput="updateProjectMetaField('overallFeedback',this.value)" placeholder="Overall feedback..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm" /></div><button ${dis} type="button" onclick="submitProjectReviewSnapshot()" class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-extrabold text-xs sm:text-sm py-2.5 px-3 rounded-xl shadow transition">💾 Submit Review</button><button type="button" onclick="sendProjectRankingEmailDraft()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm py-2.5 px-3 rounded-xl shadow transition">📧 Send Feedback (Gmail)</button></div><div class="overflow-x-auto rounded-xl border border-slate-200 bg-white"><table class="w-full text-left border-collapse text-xs"><thead><tr class="bg-[#2e1065] text-white uppercase tracking-wider"><th class="py-2.5 px-3 min-w-[230px]">Activity (${escapeHtml(proj.processType)})</th><th class="py-2.5 px-2">Employee</th><th class="py-2.5 px-2">Status</th><th class="py-2.5 px-2">Start Date</th><th class="py-2.5 px-2">Rating</th><th class="py-2.5 px-3">Feedback</th></tr></thead><tbody class="divide-y divide-slate-200">${rowsHtml}</tbody></table></div><div class="pt-2 space-y-2.5"><h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Project Profile & Submitted Review Report (${history.length})</h4><div class="space-y-2.5">${historyHtml}</div></div></div>`;
+      container.innerHTML = `<div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-4"><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Project Name</label><input ${dis} type="text" value="${escapeHtml(proj.projectName||"")}" oninput="updateProjectMetaField('projectName',this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-bold" /></div><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Project Address</label><input ${dis} type="text" value="${escapeHtml(proj.projectAddress||"")}" oninput="updateProjectMetaField('projectAddress',this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm" /></div><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Project Lead</label><select ${dis} onchange="updateProjectMetaField('leadEmployee',this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold">${leadOpts}</select></div><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Start Date</label><input ${dis} type="date" value="${escapeHtml(proj.startDate||"")}" onchange="updateProjectMetaField('startDate',this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm tabular-nums" /></div><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Due Date</label><input ${dis} type="date" value="${escapeHtml(proj.dueDate||"")}" onchange="updateProjectMetaField('dueDate',this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm tabular-nums" /></div></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end bg-white p-3.5 rounded-xl border border-slate-200"><div><label class="block text-[11px] font-extrabold text-[#0f2942] mb-1">Process Type (Main Dropdown)</label><select ${dis} onchange="updateProjectProcessType(this.value)" class="w-full rounded-xl border border-sky-300 bg-sky-50/50 px-3 py-2 text-xs sm:text-sm font-extrabold text-[#0f2942]">${procOpts}</select></div><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Overall Project Rating</label><select ${dis} onchange="updateProjectMetaField('overallRating',Number(this.value))" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-extrabold text-amber-700">${starOpts}</select></div><div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2"><div class="text-[10px] font-bold text-slate-500 uppercase">Activities Avg Rating</div><div class="text-sm font-extrabold text-[#0284c7] tabular-nums mt-0.5">${avgAct} / 5.00 ★</div></div><div class="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2"><div class="text-[10px] font-bold text-emerald-700 uppercase">Completed Steps</div><div class="text-sm font-extrabold text-emerald-900 tabular-nums mt-0.5">${doneCount} / ${acts.length} Done</div></div></div><div class="grid grid-cols-1 lg:grid-cols-6 gap-3 items-end"><div class="lg:col-span-4"><label class="block text-[11px] font-bold text-slate-600 mb-1">Overall Project Feedback</label><input ${dis} type="text" value="${escapeHtml(proj.overallFeedback||"")}" oninput="updateProjectMetaField('overallFeedback',this.value)" placeholder="Overall feedback..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm" /></div><button ${dis} type="button" onclick="submitProjectReviewSnapshot()" class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-extrabold text-xs sm:text-sm py-2.5 px-3 rounded-xl shadow transition">💾 Submit Review</button><button type="button" onclick="sendProjectRankingEmailDraft()" class="w-full bg-[#0284c7] hover:bg-sky-700 text-white font-extrabold text-xs sm:text-sm py-2.5 px-3 rounded-xl shadow transition">📧 Send Feedback (Gmail)</button></div><div class="overflow-x-auto rounded-xl border border-slate-200 bg-white"><table class="w-full text-left border-collapse text-xs"><thead><tr class="bg-[#0f2942] text-white uppercase tracking-wider"><th class="py-2.5 px-3 min-w-[230px]">Activity (${escapeHtml(proj.processType)})</th><th class="py-2.5 px-2">Employee</th><th class="py-2.5 px-2">Status</th><th class="py-2.5 px-2">Start Date</th><th class="py-2.5 px-2">Rating</th><th class="py-2.5 px-3">Feedback</th></tr></thead><tbody class="divide-y divide-slate-200">${rowsHtml}</tbody></table></div><div class="pt-2 space-y-2.5"><h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Project Profile & Submitted Review Report (${history.length})</h4><div class="space-y-2.5">${historyHtml}</div></div></div>`;
     }
 
     function sendTimesheetEmailDraft() {
@@ -949,7 +968,7 @@
     function togglePauseTask(){const a=state.logs.find(l=>l.employee===state.currentUser&&l.status==="In Progress");if(!a)return;const now=Date.now();if(!a.isPaused){if(a.runStartedTs)a.accumulatedActiveMs=Number(a.accumulatedActiveMs||0)+Math.max(0,now-Number(a.runStartedTs));a.runStartedTs=null;a.isPaused=true;a.pausedAtTs=now;recordMyPresence("away");}else{if(a.pausedAtTs)a.totalPausedMs=Number(a.totalPausedMs||0)+Math.max(0,now-Number(a.pausedAtTs));a.pausedAtTs=null;a.isPaused=false;a.runStartedTs=now;recordMyPresence("available");}saveLocal();renderAll();}
     function endTask(){const a=state.logs.find(l=>l.employee===state.currentUser&&l.status==="In Progress");if(!a)return;const now=Date.now();if(a.isPaused&&a.pausedAtTs)a.totalPausedMs=Number(a.totalPausedMs||0)+Math.max(0,now-Number(a.pausedAtTs));const activeMs=Math.max(1000,getActiveElapsedMs(a,now)),pausedMs=getTotalPausedMs(a,now);a.isPaused=false;a.runStartedTs=null;a.pausedAtTs=null;a.accumulatedActiveMs=activeMs;a.totalPausedMs=pausedMs;a.pausedTimeStr=formatDuration(pausedMs);a.endTs=now;a.totalTime=formatDuration(activeMs);a.ahtMins=Number((activeMs/60000).toFixed(2));a.status="Completed";document.getElementById("descInput").value="";recordMyPresence("available");saveLocal();renderAll();}
 
-    function renderTeamSelectors(){const us=document.getElementById("userSelect"),fs=document.getElementById("filterEmployee"),cs=document.getElementById("filterCategory"),ts=document.getElementById("tsEmployee"),pl=document.getElementById("profileCardsList");const cf=cs?.value||"ALL",tf=ts?.value||"ALL";us.innerHTML=state.team.map(m=>`<option value="${escapeHtml(m.name)}" ${m.name===state.currentUser?"selected":""}>${escapeHtml(m.name)}</option>`).join("");fs.innerHTML=`<option value="ALL">All Employees</option>`+state.team.map(m=>`<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join("");if(cs)cs.innerHTML=`<option value="ALL">All Categories</option>`+JOB_CATEGORIES.map(c=>`<option value="${escapeHtml(c)}" ${c===cf?"selected":""}>${escapeHtml(c)}</option>`).join("");if(ts)ts.innerHTML=`<option value="ALL">All Team Members</option>`+state.team.map(m=>`<option value="${escapeHtml(m.name)}" ${m.name===tf?"selected":""}>${escapeHtml(m.name)}</option>`).join("");pl.innerHTML=state.team.map(m=>`<button onclick="selectProfile('${escapeHtml(m.name)}')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-purple-600 hover:bg-purple-50 flex items-center justify-between"><div><div class="font-extrabold text-sm">${escapeHtml(m.name)}</div><div class="text-[11px] text-slate-500">${escapeHtml(m.role)} • ${escapeHtml(m.location)}</div></div><span class="text-xs font-bold text-purple-700">Select →</span></button>`).join("");document.getElementById("headerUserBadge").textContent=state.currentUser||"Select Profile";}
+    function renderTeamSelectors(){const us=document.getElementById("userSelect"),fs=document.getElementById("filterEmployee"),cs=document.getElementById("filterCategory"),ts=document.getElementById("tsEmployee"),pl=document.getElementById("profileCardsList");const cf=cs?.value||"ALL",tf=ts?.value||"ALL";us.innerHTML=state.team.map(m=>`<option value="${escapeHtml(m.name)}" ${m.name===state.currentUser?"selected":""}>${escapeHtml(m.name)}</option>`).join("");fs.innerHTML=`<option value="ALL">All Employees</option>`+state.team.map(m=>`<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join("");if(cs)cs.innerHTML=`<option value="ALL">All Categories</option>`+JOB_CATEGORIES.map(c=>`<option value="${escapeHtml(c)}" ${c===cf?"selected":""}>${escapeHtml(c)}</option>`).join("");if(ts)ts.innerHTML=`<option value="ALL">All Team Members</option>`+state.team.map(m=>`<option value="${escapeHtml(m.name)}" ${m.name===tf?"selected":""}>${escapeHtml(m.name)}</option>`).join("");pl.innerHTML=state.team.map(m=>`<button onclick="selectProfile('${escapeHtml(m.name)}')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-sky-600 hover:bg-sky-50 flex items-center justify-between"><div><div class="font-extrabold text-sm">${escapeHtml(m.name)}</div><div class="text-[11px] text-slate-500">${escapeHtml(m.role)} • ${escapeHtml(m.location)}</div></div><span class="text-xs font-bold text-[#0284c7]">Select →</span></button>`).join("");document.getElementById("headerUserBadge").textContent=state.currentUser||"Select Profile";}
 
     function renderLiveBoard(){const now=Date.now();document.getElementById("liveTeamGrid").innerHTML=state.team.map(m=>{const act=state.logs.find(l=>l.employee===m.name&&l.status==="In Progress");const comp=state.logs.filter(l=>l.employee===m.name&&l.status==="Completed");const avg=comp.length?(comp.reduce((s,x)=>s+(Number(x.ahtMins)||0),0)/comp.length).toFixed(2):"0.00";const th=act?getTaskTheme(act.task):null;const pr=getMemberPresence(m.name,now);return `<div class="rounded-xl border ${act?th.cardClass:"border-slate-200 bg-slate-50"} p-3.5 space-y-2"><div class="flex items-start justify-between gap-2"><div><div class="font-extrabold text-sm flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full ${pr.dotClass}"></span><span>${escapeHtml(m.name)}</span><span class="text-[10px] font-bold px-1.5 py-0.2 rounded-full ${pr.pillClass}">${escapeHtml(pr.label)}</span></div><div class="text-[11px] text-slate-500 pl-4">${escapeHtml(m.location)}</div></div><span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${act?(act.isPaused?"bg-amber-500 text-slate-950":th.badgeClass):"bg-slate-200 text-slate-600"}">${act?(act.isPaused?"⏸ PAUSED":th.badgeText):"IDLE"}</span></div>${act?`<div class="rounded-lg p-2.5 border ${th.boxClass}"><div class="text-xs font-bold">${escapeHtml(act.task)}</div><div class="text-[11px] text-slate-500 truncate">${escapeHtml(act.description||"-")}</div><div data-live-log-id="${escapeHtml(act.id)}" class="text-base font-extrabold tabular-nums ${th.timerClass} mt-1">${formatDuration(getActiveElapsedMs(act,now))}</div></div>`:`<div class="text-xs text-slate-400 italic py-2">No active timer running</div>`}<div class="flex items-center justify-between text-[11px] text-slate-600 pt-1 border-t border-slate-200/70"><span>Completed: <strong>${comp.length}</strong></span><span>Avg AHT: <strong>${avg} mins</strong></span></div></div>`;}).join("");}
 
@@ -962,9 +981,9 @@
     function getEffectiveDayCode(m,iso,ms,nowIso){return state.attendanceOverrides[`${m}__${iso}`]||(ms>0?"P":(iso>nowIso?"-":"A"));}
     function codeBadgeClass(c){return c==="P"?"bg-emerald-100 text-emerald-800 border-emerald-300":c==="A"?"bg-rose-100 text-rose-800 border-rose-300":c==="PL"?"bg-indigo-100 text-indigo-800 border-indigo-300":c==="CL"?"bg-sky-100 text-sky-800 border-sky-300":c==="SL"?"bg-amber-100 text-amber-800 border-amber-300":c==="HO"?"bg-purple-100 text-purple-800 border-purple-300":"bg-slate-50 text-slate-400 border-slate-200";}
 
-    function renderTimesheet(){const now=Date.now(),nowIso=getZoneDateKey(now,"Asia/Kolkata"),mon=getMondayIsoOfWeek(now,state.tsWeekOffset),days=getWeekDays(mon),emp=document.getElementById("tsEmployee")?.value||"ALL";document.getElementById("tsWeekRangeTitle").textContent=`Week of ${formatIsoToShortDate(mon)} – ${formatIsoToShortDate(days[6].iso)}`;const sub=state.submittedWeeks.includes(getCurrentTimesheetKey());document.getElementById("tsStatusBadge").textContent=sub?"✓ Submitted":"● Draft / Open";document.getElementById("tsSubmitBtn").textContent=sub?"↺ Reopen Draft":"✓ Submit Timesheet";document.getElementById("tsAttendanceHeaderRow").innerHTML=`<th class="py-2.5 px-3 min-w-[165px]">Employee</th>${days.map(d=>`<th class="py-2 px-1.5 text-center">${d.label}<div class="text-[9px] font-normal text-purple-200">${d.shortDate}</div></th>`).join("")}<th class="py-2.5 px-2 text-center bg-black/20">Present</th><th class="py-2.5 px-2 text-center bg-black/20">Absent/Leave</th><th class="py-2.5 px-3 text-right bg-black/20">Working Hrs</th><th class="py-2.5 px-3 text-right bg-black/20">Avg AHT</th>`;const wLogs=state.logs.filter(l=>(emp==="ALL"||l.employee===emp)&&days.some(d=>isLogMatchingIsoDate(l,d.iso)));const members=emp==="ALL"?state.team:state.team.filter(m=>m.name===emp);document.getElementById("tsAttendanceBody").innerHTML=members.map(m=>{const dm=new Array(7).fill(0);let tot=0;const ahts=[];wLogs.forEach(l=>{if(l.employee!==m.name)return;const a=getActiveElapsedMs(l,now);let hit=false;days.forEach((d,i)=>{if(isLogMatchingIsoDate(l,d.iso)&&!hit){dm[i]+=a;hit=true;}});if(hit){tot+=a;if(l.status==="Completed"&&!Number.isNaN(Number(l.ahtMins)))ahts.push(Number(l.ahtMins));}});let p=0,ab=0;const cells=days.map((d,i)=>{const c=getEffectiveDayCode(m.name,d.iso,dm[i],nowIso);if(c==="P")p++;else if(["A","PL","CL","SL","HO"].includes(c))ab++;return `<td class="py-1.5 px-1 text-center"><select onchange="setAttendanceCode('${escapeHtml(m.name)}','${d.iso}',this.value)" class="text-[10px] font-extrabold px-1.5 py-1 rounded border ${codeBadgeClass(c)}">${["P","A","PL","CL","SL","HO"].map(o=>`<option value="${o}" ${c===o?"selected":""}>${o}</option>`).join("")}</select><div class="text-[9px] tabular-nums text-slate-500 mt-0.5">${formatShortHours(dm[i])}</div></td>`;}).join("");return `<tr class="hover:bg-slate-50"><td class="py-2 px-3"><div class="font-extrabold">${escapeHtml(m.name)}</div><div class="text-[10px] text-slate-400">${escapeHtml(m.location)}</div></td>${cells}<td class="py-2 px-2 text-center font-extrabold text-emerald-700">${p}d</td><td class="py-2 px-2 text-center font-extrabold text-rose-700">${ab}d</td><td class="py-2 px-3 text-right font-extrabold tabular-nums">${formatDuration(tot)}</td><td class="py-2 px-3 text-right font-bold text-purple-700">${ahts.length?(ahts.reduce((x,y)=>x+y,0)/ahts.length).toFixed(2)+"m":"-"}</td></tr>`;}).join("");document.getElementById("tsMatrixHeaderRow").innerHTML=`<th class="py-2.5 px-3 min-w-[210px]">Job / Task Category</th>${days.map(d=>`<th class="py-2.5 px-2 text-center">${d.label}</th>`).join("")}<th class="py-2.5 px-3 text-right bg-slate-900">Weekly Total</th><th class="py-2.5 px-3 text-right bg-slate-900">Avg AHT</th>`;const dt=new Array(7).fill(0);let gt=0,wm=0,nwm=0;document.getElementById("tsMatrixBody").innerHTML=JOB_CATEGORIES.map(cat=>{const dm=new Array(7).fill(0);let cm=0;const ah=[];wLogs.forEach(l=>{if(l.task!==cat)return;const a=getActiveElapsedMs(l,now);let hit=false;days.forEach((d,i)=>{if(isLogMatchingIsoDate(l,d.iso)&&!hit){dm[i]+=a;dt[i]+=a;hit=true;}});if(hit){cm+=a;gt+=a;if(cat==="Break"||cat==="Team Meeting")nwm+=a;else wm+=a;if(l.status==="Completed"&&!Number.isNaN(Number(l.ahtMins)))ah.push(Number(l.ahtMins));}});return `<tr class="hover:bg-slate-50"><td class="py-2 px-3 font-bold">${escapeHtml(cat)}</td>${dm.map(ms=>`<td class="py-2 px-2 text-center tabular-nums ${ms>0?"font-bold":"text-slate-300"}">${formatShortHours(ms)}</td>`).join("")}<td class="py-2 px-3 text-right font-extrabold tabular-nums">${formatDuration(cm)}</td><td class="py-2 px-3 text-right font-bold text-purple-700">${ah.length?(ah.reduce((x,y)=>x+y,0)/ah.length).toFixed(2)+"m":"-"}</td></tr>`;}).join("");const wAh=wLogs.filter(l=>l.status==="Completed"&&!Number.isNaN(Number(l.ahtMins))).map(l=>Number(l.ahtMins));document.getElementById("tsMatrixFooter").innerHTML=`<tr><td class="py-2.5 px-3">Daily Total</td>${dt.map(ms=>`<td class="py-2.5 px-2 text-center tabular-nums">${formatDuration(ms)}</td>`).join("")}<td class="py-2.5 px-3 text-right tabular-nums">${formatDuration(gt)}</td><td class="py-2.5 px-3 text-right tabular-nums">${wAh.length?(wAh.reduce((x,y)=>x+y,0)/wAh.length).toFixed(2)+"m":"0.00m"}</td></tr>`;document.getElementById("tsWeekTotalHours").textContent=formatDuration(gt);document.getElementById("tsWeekWorkHours").textContent=formatDuration(wm);document.getElementById("tsWeekNonWorkHours").textContent=formatDuration(nwm);document.getElementById("tsWeekAvgAht").textContent=wAh.length?(wAh.reduce((x,y)=>x+y,0)/wAh.length).toFixed(2)+"m":"0.00m";}
+    function renderTimesheet(){const now=Date.now(),nowIso=getZoneDateKey(now,"Asia/Kolkata"),mon=getMondayIsoOfWeek(now,state.tsWeekOffset),days=getWeekDays(mon),emp=document.getElementById("tsEmployee")?.value||"ALL";document.getElementById("tsWeekRangeTitle").textContent=`Week of ${formatIsoToShortDate(mon)} – ${formatIsoToShortDate(days[6].iso)}`;const sub=state.submittedWeeks.includes(getCurrentTimesheetKey());document.getElementById("tsStatusBadge").textContent=sub?"✓ Submitted":"● Draft / Open";document.getElementById("tsSubmitBtn").textContent=sub?"↺ Reopen Draft":"✓ Submit Timesheet";document.getElementById("tsAttendanceHeaderRow").innerHTML=`<th class="py-2.5 px-3 min-w-[165px]">Employee</th>${days.map(d=>`<th class="py-2 px-1.5 text-center">${d.label}<div class="text-[9px] font-normal text-sky-200">${d.shortDate}</div></th>`).join("")}<th class="py-2.5 px-2 text-center bg-black/20">Present</th><th class="py-2.5 px-2 text-center bg-black/20">Absent/Leave</th><th class="py-2.5 px-3 text-right bg-black/20">Working Hrs</th><th class="py-2.5 px-3 text-right bg-black/20">Avg AHT</th>`;const wLogs=state.logs.filter(l=>(emp==="ALL"||l.employee===emp)&&days.some(d=>isLogMatchingIsoDate(l,d.iso)));const members=emp==="ALL"?state.team:state.team.filter(m=>m.name===emp);document.getElementById("tsAttendanceBody").innerHTML=members.map(m=>{const dm=new Array(7).fill(0);let tot=0;const ahts=[];wLogs.forEach(l=>{if(l.employee!==m.name)return;const a=getActiveElapsedMs(l,now);let hit=false;days.forEach((d,i)=>{if(isLogMatchingIsoDate(l,d.iso)&&!hit){dm[i]+=a;hit=true;}});if(hit){tot+=a;if(l.status==="Completed"&&!Number.isNaN(Number(l.ahtMins)))ahts.push(Number(l.ahtMins));}});let p=0,ab=0;const cells=days.map((d,i)=>{const c=getEffectiveDayCode(m.name,d.iso,dm[i],nowIso);if(c==="P")p++;else if(["A","PL","CL","SL","HO"].includes(c))ab++;return `<td class="py-1.5 px-1 text-center"><select onchange="setAttendanceCode('${escapeHtml(m.name)}','${d.iso}',this.value)" class="text-[10px] font-extrabold px-1.5 py-1 rounded border ${codeBadgeClass(c)}">${["P","A","PL","CL","SL","HO"].map(o=>`<option value="${o}" ${c===o?"selected":""}>${o}</option>`).join("")}</select><div class="text-[9px] tabular-nums text-slate-500 mt-0.5">${formatShortHours(dm[i])}</div></td>`;}).join("");return `<tr class="hover:bg-slate-50"><td class="py-2 px-3"><div class="font-extrabold">${escapeHtml(m.name)}</div><div class="text-[10px] text-slate-400">${escapeHtml(m.location)}</div></td>${cells}<td class="py-2 px-2 text-center font-extrabold text-emerald-700">${p}d</td><td class="py-2 px-2 text-center font-extrabold text-rose-700">${ab}d</td><td class="py-2 px-3 text-right font-extrabold tabular-nums">${formatDuration(tot)}</td><td class="py-2 px-3 text-right font-bold text-[#0284c7]">${ahts.length?(ahts.reduce((x,y)=>x+y,0)/ahts.length).toFixed(2)+"m":"-"}</td></tr>`;}).join("");document.getElementById("tsMatrixHeaderRow").innerHTML=`<th class="py-2.5 px-3 min-w-[210px]">Job / Task Category</th>${days.map(d=>`<th class="py-2.5 px-2 text-center">${d.label}</th>`).join("")}<th class="py-2.5 px-3 text-right bg-slate-900">Weekly Total</th><th class="py-2.5 px-3 text-right bg-slate-900">Avg AHT</th>`;const dt=new Array(7).fill(0);let gt=0,wm=0,nwm=0;document.getElementById("tsMatrixBody").innerHTML=JOB_CATEGORIES.map(cat=>{const dm=new Array(7).fill(0);let cm=0;const ah=[];wLogs.forEach(l=>{if(l.task!==cat)return;const a=getActiveElapsedMs(l,now);let hit=false;days.forEach((d,i)=>{if(isLogMatchingIsoDate(l,d.iso)&&!hit){dm[i]+=a;dt[i]+=a;hit=true;}});if(hit){cm+=a;gt+=a;if(cat==="Break"||cat==="Team Meeting")nwm+=a;else wm+=a;if(l.status==="Completed"&&!Number.isNaN(Number(l.ahtMins)))ah.push(Number(l.ahtMins));}});return `<tr class="hover:bg-slate-50"><td class="py-2 px-3 font-bold">${escapeHtml(cat)}</td>${dm.map(ms=>`<td class="py-2 px-2 text-center tabular-nums ${ms>0?"font-bold":"text-slate-300"}">${formatShortHours(ms)}</td>`).join("")}<td class="py-2 px-3 text-right font-extrabold tabular-nums">${formatDuration(cm)}</td><td class="py-2 px-3 text-right font-bold text-[#0284c7]">${ah.length?(ah.reduce((x,y)=>x+y,0)/ah.length).toFixed(2)+"m":"-"}</td></tr>`;}).join("");const wAh=wLogs.filter(l=>l.status==="Completed"&&!Number.isNaN(Number(l.ahtMins))).map(l=>Number(l.ahtMins));document.getElementById("tsMatrixFooter").innerHTML=`<tr><td class="py-2.5 px-3">Daily Total</td>${dt.map(ms=>`<td class="py-2.5 px-2 text-center tabular-nums">${formatDuration(ms)}</td>`).join("")}<td class="py-2.5 px-3 text-right tabular-nums">${formatDuration(gt)}</td><td class="py-2.5 px-3 text-right tabular-nums">${wAh.length?(wAh.reduce((x,y)=>x+y,0)/wAh.length).toFixed(2)+"m":"0.00m"}</td></tr>`;document.getElementById("tsWeekTotalHours").textContent=formatDuration(gt);document.getElementById("tsWeekWorkHours").textContent=formatDuration(wm);document.getElementById("tsWeekNonWorkHours").textContent=formatDuration(nwm);document.getElementById("tsWeekAvgAht").textContent=wAh.length?(wAh.reduce((x,y)=>x+y,0)/wAh.length).toFixed(2)+"m":"0.00m";}
 
-    function renderLogsTable(){const now=Date.now(),ef=document.getElementById("filterEmployee").value,cf=document.getElementById("filterCategory")?.value||"ALL",df=document.getElementById("filterDate")?.value||"",sf=(document.getElementById("filterSearch")?.value||"").trim().toLowerCase(),canEditTime=isAdminEditor();const rows=state.logs.filter(l=>(ef==="ALL"||l.employee===ef)&&(cf==="ALL"||l.task===cf)&&(!df||isLogMatchingIsoDate(l,df))&&(!sf||`${l.employee} ${l.task} ${l.description||""} ${l.date}`.toLowerCase().includes(sf)));document.getElementById("logsTableBody").innerHTML=rows.length?rows.map(l=>{const pMs=getTotalPausedMs(l,now),pStr=l.pausedTimeStr||(pMs>0?formatDuration(pMs):"-"),aht=l.ahtMins!==null&&l.ahtMins!==undefined&&!Number.isNaN(Number(l.ahtMins))?Number(l.ahtMins).toFixed(2):"-";const startCell=canEditTime?`<input type="datetime-local" value="${toDatetimeLocalVal(l.startTs)}" onchange="updateLogTime('${escapeHtml(l.id)}','startTs',this.value)" class="border border-slate-300 rounded px-1.5 py-0.5 text-[10px] tabular-nums" />`:formatTime(l.startTs);const endCell=canEditTime?`<input type="datetime-local" value="${toDatetimeLocalVal(l.endTs)}" onchange="updateLogTime('${escapeHtml(l.id)}','endTs',this.value)" class="border border-slate-300 rounded px-1.5 py-0.5 text-[10px] tabular-nums" />`:(l.endTs?formatTime(l.endTs):"-");return `<tr class="hover:bg-slate-50"><td class="py-2 px-3 whitespace-nowrap">${escapeHtml(l.date)}</td><td class="py-2 px-3 font-bold whitespace-nowrap">${escapeHtml(l.employee)}</td><td class="py-2 px-3 font-semibold text-purple-900">${escapeHtml(l.task)}</td><td class="py-2 px-3">${escapeHtml(l.description||"-")}</td><td class="py-2 px-3 whitespace-nowrap">${startCell}</td><td class="py-2 px-3 tabular-nums text-amber-700 font-semibold whitespace-nowrap">${escapeHtml(pStr)}</td><td class="py-2 px-3 whitespace-nowrap">${endCell}</td><td class="py-2 px-3 font-bold tabular-nums whitespace-nowrap">${escapeHtml(l.totalTime||"-")}</td><td class="py-2 px-3 font-extrabold tabular-nums text-purple-700">${aht}</td><td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${l.status==="Completed"?"bg-emerald-100 text-emerald-800":"bg-amber-100 text-amber-800"}">${escapeHtml(l.status)}</span></td></tr>`;}).join(""):`<tr><td colspan="10" class="py-6 text-center text-slate-400">No matching activity logs found.</td></tr>`;}
+    function renderLogsTable(){const now=Date.now(),ef=document.getElementById("filterEmployee").value,cf=document.getElementById("filterCategory")?.value||"ALL",df=document.getElementById("filterDate")?.value||"",sf=(document.getElementById("filterSearch")?.value||"").trim().toLowerCase(),canEditTime=isAdminEditor();const rows=state.logs.filter(l=>(ef==="ALL"||l.employee===ef)&&(cf==="ALL"||l.task===cf)&&(!df||isLogMatchingIsoDate(l,df))&&(!sf||`${l.employee} ${l.task} ${l.description||""} ${l.date}`.toLowerCase().includes(sf)));document.getElementById("logsTableBody").innerHTML=rows.length?rows.map(l=>{const pMs=getTotalPausedMs(l,now),pStr=l.pausedTimeStr||(pMs>0?formatDuration(pMs):"-"),aht=l.ahtMins!==null&&l.ahtMins!==undefined&&!Number.isNaN(Number(l.ahtMins))?Number(l.ahtMins).toFixed(2):"-";const startCell=canEditTime?`<input type="datetime-local" value="${toDatetimeLocalVal(l.startTs)}" onchange="updateLogTime('${escapeHtml(l.id)}','startTs',this.value)" class="border border-slate-300 rounded px-1.5 py-0.5 text-[10px] tabular-nums" />`:formatTime(l.startTs);const endCell=canEditTime?`<input type="datetime-local" value="${toDatetimeLocalVal(l.endTs)}" onchange="updateLogTime('${escapeHtml(l.id)}','endTs',this.value)" class="border border-slate-300 rounded px-1.5 py-0.5 text-[10px] tabular-nums" />`:(l.endTs?formatTime(l.endTs):"-");return `<tr class="hover:bg-slate-50"><td class="py-2 px-3 whitespace-nowrap">${escapeHtml(l.date)}</td><td class="py-2 px-3 font-bold whitespace-nowrap">${escapeHtml(l.employee)}</td><td class="py-2 px-3 font-semibold text-[#0f2942]">${escapeHtml(l.task)}</td><td class="py-2 px-3">${escapeHtml(l.description||"-")}</td><td class="py-2 px-3 whitespace-nowrap">${startCell}</td><td class="py-2 px-3 tabular-nums text-amber-700 font-semibold whitespace-nowrap">${escapeHtml(pStr)}</td><td class="py-2 px-3 whitespace-nowrap">${endCell}</td><td class="py-2 px-3 font-bold tabular-nums whitespace-nowrap">${escapeHtml(l.totalTime||"-")}</td><td class="py-2 px-3 font-extrabold tabular-nums text-[#0284c7]">${aht}</td><td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${l.status==="Completed"?"bg-emerald-100 text-emerald-800":"bg-amber-100 text-amber-800"}">${escapeHtml(l.status)}</span></td></tr>`;}).join(""):`<tr><td colspan="10" class="py-6 text-center text-slate-400">No matching activity logs found.</td></tr>`;}
 
     function resetLogFilters(){document.getElementById("filterSearch").value="";document.getElementById("filterDate").value="";document.getElementById("filterCategory").value="ALL";document.getElementById("filterEmployee").value="ALL";renderLogsTable();}
     function openEodModal(){const now=Date.now(),td=state.logs.filter(l=>isLogInCurrentDayCycle(l,now)),comp=td.filter(l=>l.status==="Completed");document.getElementById("eodSummaryText").textContent=[`ER ROOFING SPECIALIST — DAILY TEAM REPORT`,`IST: ${getZoneDateKey(now,"Asia/Kolkata")} | EST: ${getZoneDateKey(now,"America/New_York")}`,`Logs: ${td.length} | Completed: ${comp.length}`,...state.team.map(m=>{const ml=td.filter(l=>l.employee===m.name);if(!ml.length)return null;return `• ${m.name}: ${ml.length} logs | Active ${formatDuration(ml.reduce((s,l)=>s+getActiveElapsedMs(l,now),0))}`;}).filter(Boolean)].join("\n");document.getElementById("eodModal").classList.remove("hidden");}
@@ -972,17 +991,17 @@
     function copyEodSummary(){navigator.clipboard?.writeText(document.getElementById("eodSummaryText").textContent).then(()=>showToast("Copied","EOD report copied!"));}
     function isUnreadForMe(m){if(!state.currentUser||m.sender===state.currentUser)return false;const s=Array.isArray(m.seenBy)?m.seenBy:[];if(s.includes(state.currentUser))return false;return String(m.channel).startsWith("dm__")?String(m.channel).split("__").includes(state.currentUser):true;}
     function updateUnreadBadges(){const b=document.getElementById("chatCountBadge"),u=state.messages.filter(isUnreadForMe).length;b.textContent=u;b.classList.toggle("hidden",u===0);["general-ops","atlanta-field","hyd-coordination"].forEach(ch=>{const cb=document.getElementById("badge-"+ch);if(!cb)return;const cu=state.messages.filter(m=>m.channel===ch&&isUnreadForMe(m)).length;cb.textContent=cu;cb.classList.toggle("hidden",cu===0);});}
-    function renderDmSidebar(){const now=Date.now(),q=(document.getElementById("dmSearchInput")?.value||"").trim().toLowerCase();document.getElementById("dmUserList").innerHTML=state.team.filter(m=>m.name.toLowerCase()!==state.currentUser.toLowerCase()&&(!q||m.name.toLowerCase().includes(q))).map(m=>{const dmCh=getDmChannelId(state.currentUser||"Akshay",m.name),u=state.messages.filter(msg=>msg.channel===dmCh&&isUnreadForMe(msg)).length,act=state.activeChannel===dmCh,pr=getMemberPresence(m.name,now);return `<div class="rounded-lg px-2 py-1.5 flex items-center justify-between gap-1 ${act?"bg-amber-400 text-[#2e1065] font-extrabold":"text-slate-200 hover:bg-slate-800 font-semibold"}"><button type="button" onclick="openDirectMessage('${escapeHtml(m.name)}')" class="text-left text-xs flex items-center gap-1.5 min-w-0 flex-1"><span class="w-2.5 h-2.5 rounded-full ${act?"bg-[#2e1065]":pr.dotClass}"></span><span class="truncate">${escapeHtml(m.name)}</span>${u>0?`<span class="text-[10px] px-1.5 rounded-full bg-amber-400 text-[#2e1065]">${u}</span>`:""}</button><div class="flex items-center gap-1"><button type="button" onclick="startIndividualCall('${escapeHtml(m.name)}',false)" class="text-[11px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">📞</button><button type="button" onclick="startIndividualCall('${escapeHtml(m.name)}',true)" class="text-[11px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300">📹</button></div></div>`;}).join("");}
+    function renderDmSidebar(){const now=Date.now(),q=(document.getElementById("dmSearchInput")?.value||"").trim().toLowerCase();document.getElementById("dmUserList").innerHTML=state.team.filter(m=>m.name.toLowerCase()!==state.currentUser.toLowerCase()&&(!q||m.name.toLowerCase().includes(q))).map(m=>{const dmCh=getDmChannelId(state.currentUser||"Akshay",m.name),u=state.messages.filter(msg=>msg.channel===dmCh&&isUnreadForMe(msg)).length,act=state.activeChannel===dmCh,pr=getMemberPresence(m.name,now);return `<div class="rounded-lg px-2 py-1.5 flex items-center justify-between gap-1 ${act?"bg-[#0284c7] text-white font-extrabold":"text-slate-200 hover:bg-white/10 font-semibold"}"><button type="button" onclick="openDirectMessage('${escapeHtml(m.name)}')" class="text-left text-xs flex items-center gap-1.5 min-w-0 flex-1"><span class="w-2.5 h-2.5 rounded-full ${act?"bg-amber-300":pr.dotClass}"></span><span class="truncate">${escapeHtml(m.name)}</span>${u>0?`<span class="text-[10px] px-1.5 rounded-full bg-amber-300 text-[#0f2942]">${u}</span>`:""}</button><div class="flex items-center gap-1"><button type="button" onclick="startIndividualCall('${escapeHtml(m.name)}',false)" class="text-[11px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">📞</button><button type="button" onclick="startIndividualCall('${escapeHtml(m.name)}',true)" class="text-[11px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300">📹</button></div></div>`;}).join("");}
     function openDirectMessage(t){if(!state.currentUser){openProfileModal();return;}state.activeDmTarget=t;state.activeChannel=getDmChannelId(state.currentUser,t);document.getElementById("activeChannelTitle").textContent="💬 Direct Message — "+t;if(markCurrentChannelAsSeen())saveLocal();renderDmSidebar();renderChat();}
-    function renderChat(){updateUnreadBadges();const msgs=state.messages.filter(m=>m.channel===state.activeChannel);const box=document.getElementById("chatMessagesBox");box.innerHTML=msgs.length?msgs.map(m=>{const isMe=m.sender===state.currentUser,seen=(Array.isArray(m.seenBy)?m.seenBy:[]).filter(u=>u!==m.sender);return `<div class="flex flex-col ${isMe?"items-end":"items-start"}"><div class="flex items-center gap-2 text-[10px] text-slate-400 mb-0.5"><span>${escapeHtml(m.sender)} • ${escapeHtml(m.time)}</span><button onclick="deleteSingleMessage(${Number(m.id)})">🗑️</button></div><div class="max-w-[80%] rounded-2xl px-3.5 py-2 text-xs sm:text-sm ${isMe?"bg-[#2e1065] text-white":"bg-slate-100 text-slate-800"}">${escapeHtml(m.text)}</div>${isMe?`<div class="text-[10px] mt-0.5 ${seen.length?"text-sky-600 font-bold":"text-slate-400"}">${seen.length?`✓✓ Seen (${seen.length})`:"✓ Sent"}</div>`:""}</div>`;}).join(""):`<div class="text-center text-xs text-slate-400 py-10">No messages yet.</div>`;box.scrollTop=box.scrollHeight;}
+    function renderChat(){updateUnreadBadges();const msgs=state.messages.filter(m=>m.channel===state.activeChannel);const box=document.getElementById("chatMessagesBox");box.innerHTML=msgs.length?msgs.map(m=>{const isMe=m.sender===state.currentUser,seen=(Array.isArray(m.seenBy)?m.seenBy:[]).filter(u=>u!==m.sender);return `<div class="flex flex-col ${isMe?"items-end":"items-start"}"><div class="flex items-center gap-2 text-[10px] text-slate-400 mb-0.5"><span>${escapeHtml(m.sender)} • ${escapeHtml(m.time)}</span><button onclick="deleteSingleMessage(${Number(m.id)})">🗑️</button></div><div class="max-w-[80%] rounded-2xl px-3.5 py-2 text-xs sm:text-sm ${isMe?"bg-[#0f2942] text-white":"bg-slate-100 text-slate-800"}">${escapeHtml(m.text)}</div>${isMe?`<div class="text-[10px] mt-0.5 ${seen.length?"text-[#0284c7] font-bold":"text-slate-400"}">${seen.length?`✓✓ Seen (${seen.length})`:"✓ Sent"}</div>`:""}</div>`;}).join(""):`<div class="text-center text-xs text-slate-400 py-10">No messages yet.</div>`;box.scrollTop=box.scrollHeight;}
     function deleteSingleMessage(id){if(!confirm("Delete message?"))return;state.deletedMessageIds.push(id);state.messages=state.messages.filter(m=>m.id!==id);saveLocal();renderDmSidebar();renderChat();}
     function clearCurrentChat(){const cur=state.messages.filter(m=>m.channel===state.activeChannel);if(!cur.length||!confirm("Clear this chat?"))return;cur.forEach(m=>state.deletedMessageIds.push(m.id));state.messages=state.messages.filter(m=>m.channel!==state.activeChannel);saveLocal();renderDmSidebar();renderChat();}
-    function renderEmojiGrid(){document.getElementById("emojiGrid").innerHTML=QUICK_EMOJIS.map(e=>`<button type="button" onclick="insertEmoji('${e}')" class="p-1.5 rounded-lg hover:bg-purple-50">${e}</button>`).join("");}
+    function renderEmojiGrid(){document.getElementById("emojiGrid").innerHTML=QUICK_EMOJIS.map(e=>`<button type="button" onclick="insertEmoji('${e}')" class="p-1.5 rounded-lg hover:bg-sky-50">${e}</button>`).join("");}
     function toggleEmojiPicker(f){const b=document.getElementById("emojiPickerBox");if(typeof f==="boolean")b.classList.toggle("hidden",!f);else b.classList.toggle("hidden");}
     function insertEmoji(e){const i=document.getElementById("chatInput");i.value=(i.value||"")+e;i.focus();toggleEmojiPicker(false);}
     function sendChatMessage(e){e.preventDefault();if(!state.currentUser){openProfileModal();return;}const i=document.getElementById("chatInput"),t=i.value.trim();if(!t)return;const id=Date.now();lastAlertedMsgId=Math.max(lastAlertedMsgId,id);localStorage.setItem("er_last_alert_msg_id",String(lastAlertedMsgId));state.messages.push({id,channel:state.activeChannel,sender:state.currentUser,text:t,time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),seenBy:[state.currentUser]});i.value="";toggleEmojiPicker(false);recordMyPresence("available");saveLocal();renderDmSidebar();renderChat();}
     function switchChannel(ch){state.activeChannel=ch;state.activeDmTarget="";document.getElementById("activeChannelTitle").textContent="# "+ch;if(markCurrentChannelAsSeen())saveLocal();renderDmSidebar();renderChat();}
-    function switchTab(tab){state.activeTab=tab;["live","logs","chat","timesheet","ratings"].forEach(t=>{document.getElementById("view-"+t).classList.toggle("hidden",t!==tab);const b=document.getElementById("tab-"+t);b.classList.toggle("border-amber-400",t===tab);b.classList.toggle("text-white",t===tab);b.classList.toggle("border-transparent",t!==tab);b.classList.toggle("text-purple-200",t!==tab);});if(tab==="timesheet")renderTimesheet();if(tab==="ratings")renderProjectRatings();if(tab==="chat"&&!document.hidden&&markCurrentChannelAsSeen())saveLocal();}
+    function switchTab(tab){state.activeTab=tab;["live","logs","chat","timesheet","ratings"].forEach(t=>{document.getElementById("view-"+t).classList.toggle("hidden",t!==tab);const b=document.getElementById("tab-"+t);b.classList.toggle("border-sky-400",t===tab);b.classList.toggle("text-white",t===tab);b.classList.toggle("border-transparent",t!==tab);b.classList.toggle("text-slate-300",t!==tab);});if(tab==="timesheet")renderTimesheet();if(tab==="ratings")renderProjectRatings();if(tab==="chat"&&!document.hidden&&markCurrentChannelAsSeen())saveLocal();}
     function selectProfile(n){state.currentUser=n;recordMyPresence("available");saveLocal();document.getElementById("profileModal").classList.add("hidden");renderAll();}
     function handleUserChange(){state.currentUser=document.getElementById("userSelect").value;recordMyPresence("available");saveLocal();renderAll();}
     function openProfileModal(){renderTeamSelectors();document.getElementById("profileModal").classList.remove("hidden");}
