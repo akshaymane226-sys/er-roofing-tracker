@@ -409,7 +409,7 @@
               <span id="tsStatusBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">● Draft / Open</span>
             </div>
             <h3 id="tsWeekRangeTitle" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">Timesheet</h3>
-            <p class="text-xs text-slate-500">Weekly attendance (P, A, PL, CL, SL, HO), working hours, and job hours grid.</p>
+            <p class="text-xs text-slate-500">Submitting sends Gmail draft to erroofingatlanta@gmail.com & akshaymane226@gmail.com.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="shiftTimesheetWeek(-1)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-extrabold">◀ Prev Week</button>
@@ -468,7 +468,7 @@
               <span id="ratingPermissionBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">View Mode</span>
             </div>
             <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">Project ranking</h3>
-            <p class="text-xs text-slate-500">24h SLA enforcement on inspection/approval chains. Edit access: Akshay & Janeth Carrillo only.</p>
+            <p class="text-xs text-slate-500">24h SLA enforcement + Gmail auto-feedback draft. Edit access: Akshay & Janeth Carrillo only.</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -677,6 +677,21 @@
     function isUserEditingNow() { const el = document.activeElement; const tag = el ? el.tagName : ""; return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (Date.now() - lastFormEditTs < 2500); }
     function applyDeferredRenderIfIdle() { if (!pendingCloudRender || isUserEditingNow()) return; pendingCloudRender = false; renderAll(); }
 
+    function openGmailCompose({ to = "", subject = "", body = "" }) {
+      const params = new URLSearchParams({ view: "cm", fs: "1", to, su: subject, body });
+      const win = window.open(`https://mail.google.com/mail/?${params.toString()}`, "_blank", "noopener,noreferrer");
+      if (!win) alert("Popup blocked! Please allow popups so Gmail draft can open.");
+    }
+    function getAutoFeedbackByRating(rating) {
+      const r = Number(rating || 0);
+      if (r === 5) return "Excellent execution! All expectations met on time with high quality.";
+      if (r === 4) return "Great work overall. A few minor refinements will make it perfect.";
+      if (r === 3) return "Satisfactory progress. Please maintain consistency on updates and timelines.";
+      if (r === 2) return "Needs improvement. Please review pending items and ensure timely follow-ups.";
+      if (r === 1) return "Action required: Low score (missed 24h SLA or incomplete task). Please prioritize immediately.";
+      return "Pending review and rating.";
+    }
+
     function createActivitiesForProcess(processType) {
       const raw = PROCESS_ACTIVITIES[processType] || PROCESS_ACTIVITIES["Replacement - Retail"];
       return raw.map(entry => typeof entry === "string"
@@ -774,6 +789,43 @@
       saveLocal(); renderProjectRatings(); showToast("Loaded Into Editor",`${proj.projectName} review loaded`);
     }
 
+    function sendProjectRankingEmailDraft(histIdx = -1) {
+      const proj = getSelectedProjectCard();
+      const snap = histIdx >= 0 ? proj.submittedHistory?.[histIdx] : null;
+      const items = snap ? (snap.ratedItems || []) : (proj.activities || []);
+      const overallRating = snap ? snap.overallRating : proj.overallRating;
+      const overallFeedback = snap ? snap.overallFeedback : proj.overallFeedback;
+      const processType = snap ? snap.processType : proj.processType;
+
+      const lines = [
+        "Hi Team,",
+        "",
+        "Project performance rating & feedback summary:",
+        `Project Name: ${proj.projectName}`,
+        `Address: ${proj.projectAddress || "-"}`,
+        `Process Type: ${processType}`,
+        `Overall Project Rating: ${Number(overallRating || 0)}/5 Stars`,
+        `Overall Feedback: ${overallFeedback || getAutoFeedbackByRating(overallRating)}`,
+        "",
+        "Activity-Wise Rating & Auto Feedback:",
+        "----------------------------------------"
+      ];
+
+      items.forEach(it => {
+        const r = Number(it.rating || 0);
+        const emp = it.employee && it.employee !== "-" ? it.employee : "Unassigned";
+        if (emp === "Unassigned" && r === 0 && (!it.feedback || it.feedback === "-")) return;
+        const fb = it.feedback && it.feedback !== "-" ? it.feedback : getAutoFeedbackByRating(r);
+        lines.push(`• ${it.name}`);
+        lines.push(`  Employee: ${emp} | Status: ${it.status || "Pending"} | Rating: ${r > 0 ? r + "/5 Stars" : "Not Rated"}`);
+        lines.push(`  Feedback: ${fb}`);
+        lines.push("");
+      });
+
+      lines.push("Best regards,", `${state.currentUser || "Janeth Carrillo"}`, "ER Roofing Specialist");
+      openGmailCompose({ to: "", subject: `Project Performance Feedback | ${proj.projectName} (${processType})`, body: lines.join("\n") });
+    }
+
     function submitProjectReviewSnapshot() {
       if (!isAdminEditor()) return;
       const proj = getSelectedProjectCard(); apply24hSlaRules(proj);
@@ -814,88 +866,36 @@
         return `<tr class="${isSub?"bg-slate-50/70":"hover:bg-slate-50"}"><td class="py-2 px-3 ${isSub?"pl-7 text-slate-700 font-semibold":"font-bold text-slate-900"}">${escapeHtml(act.name)} ${act.sla24h?`<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-extrabold">24h SLA</span>`:""}</td><td class="py-2 px-2"><select ${dis} onchange="updateActivityField(${idx},'employee',this.value)" class="rounded-lg border border-slate-300 px-2 py-1 text-[11px] font-bold bg-white min-w-[135px]">${empOpts}</select></td><td class="py-2 px-2"><select ${dis} onchange="updateActivityField(${idx},'status',this.value)" class="text-[11px] font-bold px-2 py-1 rounded-lg border ${stBadge}">${stOpts}</select></td><td class="py-2 px-2"><input ${dis} type="date" value="${escapeHtml(act.startDate||"")}" onchange="updateActivityField(${idx},'startDate',this.value)" class="rounded-lg border border-slate-300 px-2 py-1 text-[11px] bg-white tabular-nums" /></td><td class="py-2 px-2"><select ${dis} onchange="updateActivityField(${idx},'rating',this.value)" class="rounded-lg border border-slate-300 px-2 py-1 text-[11px] font-extrabold text-amber-700 bg-white">${rtOpts}</select></td><td class="py-2 px-3"><input ${dis} type="text" value="${escapeHtml(act.feedback||"")}" oninput="updateActivityField(${idx},'feedback',this.value)" placeholder="Feedback..." class="w-full min-w-[180px] rounded-lg border border-slate-300 px-2.5 py-1 text-xs bg-white" /></td></tr>`;
       }).join("");
 
-      const historyHtml = history.length ? history.map((h,hIdx)=>`<div class="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2"><div><span class="text-sm font-extrabold text-slate-900">${escapeHtml(h.projectName||proj.projectName)}</span><span class="text-[11px] text-slate-500 ml-2">• ${escapeHtml(h.submittedAt)} by <strong>${escapeHtml(h.submittedBy)}</strong> (${escapeHtml(h.processType)})</span></div><div class="flex items-center gap-2 text-xs font-extrabold flex-wrap"><span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Overall: ${Number(h.overallRating||0)}/5 ★</span><span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800">Avg Act: ${escapeHtml(h.avgActivityRating)}/5 ★</span>${editable?`<button type="button" onclick="loadSnapshotIntoEditor(${hIdx})" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200">📂 Load Into Editor</button>`:""}</div></div>${h.overallFeedback?`<div class="text-xs text-slate-700 italic">"${escapeHtml(h.overallFeedback)}"</div>`:""}<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-1">${(h.ratedItems||[]).filter(it=>it.rating>0||it.status!=="Pending"||it.employee!=="-").map(it=>`<div class="rounded-lg bg-slate-50 border border-slate-200/80 px-2.5 py-2 text-[11px]"><div class="font-bold text-slate-800 truncate">${escapeHtml(it.name)}</div><div class="text-slate-600 mt-0.5">Emp: <strong>${escapeHtml(it.employee)}</strong> • <span class="text-amber-700 font-bold">${it.rating?it.rating+" ★":"-"}</span> • ${escapeHtml(it.status)}</div>${it.feedback&&it.feedback!=="-"?`<div class="text-slate-500 truncate mt-0.5">${escapeHtml(it.feedback)}</div>`:""}</div>`).join("")}</div></div>`).join("") : `<div class="text-xs text-slate-400 italic py-3">No submitted reviews yet for this project.</div>`;
+      const historyHtml = history.length ? history.map((h,hIdx)=>`<div class="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2"><div><span class="text-sm font-extrabold text-slate-900">${escapeHtml(h.projectName||proj.projectName)}</span><span class="text-[11px] text-slate-500 ml-2">• ${escapeHtml(h.submittedAt)} by <strong>${escapeHtml(h.submittedBy)}</strong> (${escapeHtml(h.processType)})</span></div><div class="flex items-center gap-2 text-xs font-extrabold flex-wrap"><span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Overall: ${Number(h.overallRating||0)}/5 ★</span><span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800">Avg Act: ${escapeHtml(h.avgActivityRating)}/5 ★</span>${editable?`<button type="button" onclick="loadSnapshotIntoEditor(${hIdx})" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200">📂 Load Into Editor</button>`:""}<button type="button" onclick="sendProjectRankingEmailDraft(${hIdx})" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200">📧 Gmail Draft</button></div></div>${h.overallFeedback?`<div class="text-xs text-slate-700 italic">"${escapeHtml(h.overallFeedback)}"</div>`:""}<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-1">${(h.ratedItems||[]).filter(it=>it.rating>0||it.status!=="Pending"||it.employee!=="-").map(it=>`<div class="rounded-lg bg-slate-50 border border-slate-200/80 px-2.5 py-2 text-[11px]"><div class="font-bold text-slate-800 truncate">${escapeHtml(it.name)}</div><div class="text-slate-600 mt-0.5">Emp: <strong>${escapeHtml(it.employee)}</strong> • <span class="text-amber-700 font-bold">${it.rating?it.rating+" ★":"-"}</span> • ${escapeHtml(it.status)}</div>${it.feedback&&it.feedback!=="-"?`<div class="text-slate-500 truncate mt-0.5">${escapeHtml(it.feedback)}</div>`:""}</div>`).join("")}</div></div>`).join("") : `<div class="text-xs text-slate-400 italic py-3">No submitted reviews yet for this project.</div>`;
 
-      container.innerHTML = `<div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 space-y-4"><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Project Name</label><input ${dis} type="text" value="${escapeHtml(proj.projectName||"")}" oninput="updateProjectMetaField('projectName',this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-bold" /></div><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Project Address</label><input ${dis} type="text" value="${escapeHtml(proj.projectAddress||"")}" oninput="updateProjectMetaField('projectAddress',this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm" /></div><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Project Lead</label><select ${dis} onchange="updateProjectMetaField('leadEmployee',this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold">${leadOpts}</select></div><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Start Date</label><input ${dis} type="date" value="${escapeHtml(proj.startDate||"")}" onchange="updateProjectMetaField('startDate',this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm tabular-nums" /></div><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Due Date</label><input ${dis} type="date" value="${escapeHtml(proj.dueDate||"")}" onchange="updateProjectMetaField('dueDate',this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm tabular-nums" /></div></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end bg-white p-3.5 rounded-xl border border-slate-200"><div><label class="block text-[11px] font-extrabold text-purple-800 mb-1">Process Type (Main Dropdown)</label><select ${dis} onchange="updateProjectProcessType(this.value)" class="w-full rounded-xl border border-purple-300 bg-purple-50/50 px-3 py-2 text-xs sm:text-sm font-extrabold text-purple-950">${procOpts}</select></div><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Overall Project Rating</label><select ${dis} onchange="updateProjectMetaField('overallRating',Number(this.value))" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-extrabold text-amber-700">${starOpts}</select></div><div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2"><div class="text-[10px] font-bold text-slate-500 uppercase">Activities Avg Rating</div><div class="text-sm font-extrabold text-purple-800 tabular-nums mt-0.5">${avgAct} / 5.00 ★</div></div><div class="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2"><div class="text-[10px] font-bold text-emerald-700 uppercase">Completed Steps</div><div class="text-sm font-extrabold text-emerald-900 tabular-nums mt-0.5">${doneCount} / ${acts.length} Done</div></div></div><div class="grid grid-cols-1 lg:grid-cols-4 gap-3 items-end"><div class="lg:col-span-3"><label class="block text-[11px] font-bold text-slate-600 mb-1">Overall Project Feedback</label><input ${dis} type="text" value="${escapeHtml(proj.overallFeedback||"")}" oninput="updateProjectMetaField('overallFeedback',this.value)" placeholder="Overall feedback..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm" /></div><button ${dis} type="button" onclick="submitProjectReviewSnapshot()" class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow transition">💾 Submit Review</button></div><div class="overflow-x-auto rounded-xl border border-slate-200 bg-white"><table class="w-full text-left border-collapse text-xs"><thead><tr class="bg-[#2e1065] text-white uppercase tracking-wider"><th class="py-2.5 px-3 min-w-[230px]">Activity (${escapeHtml(proj.processType)})</th><th class="py-2.5 px-2">Employee</th><th class="py-2.5 px-2">Status</th><th class="py-2.5 px-2">Start Date</th><th class="py-2.5 px-2">Rating</th><th class="py-2.5 px-3">Feedback</th></tr></thead><tbody class="divide-y divide-slate-200">${rowsHtml}</tbody></table></div><div class="pt-2 space-y-2.5"><h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Project Profile & Submitted Review Report (${history.length})</h4><div class="space-y-2.5">${historyHtml}</div></div></div>`;
+      container.innerHTML = `<div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 space-y-4"><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Project Name</label><input ${dis} type="text" value="${escapeHtml(proj.projectName||"")}" oninput="updateProjectMetaField('projectName',this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-bold" /></div><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Project Address</label><input ${dis} type="text" value="${escapeHtml(proj.projectAddress||"")}" oninput="updateProjectMetaField('projectAddress',this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm" /></div><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Project Lead</label><select ${dis} onchange="updateProjectMetaField('leadEmployee',this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold">${leadOpts}</select></div><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Start Date</label><input ${dis} type="date" value="${escapeHtml(proj.startDate||"")}" onchange="updateProjectMetaField('startDate',this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm tabular-nums" /></div><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Due Date</label><input ${dis} type="date" value="${escapeHtml(proj.dueDate||"")}" onchange="updateProjectMetaField('dueDate',this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm tabular-nums" /></div></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end bg-white p-3.5 rounded-xl border border-slate-200"><div><label class="block text-[11px] font-extrabold text-purple-800 mb-1">Process Type (Main Dropdown)</label><select ${dis} onchange="updateProjectProcessType(this.value)" class="w-full rounded-xl border border-purple-300 bg-purple-50/50 px-3 py-2 text-xs sm:text-sm font-extrabold text-purple-950">${procOpts}</select></div><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Overall Project Rating</label><select ${dis} onchange="updateProjectMetaField('overallRating',Number(this.value))" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-extrabold text-amber-700">${starOpts}</select></div><div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2"><div class="text-[10px] font-bold text-slate-500 uppercase">Activities Avg Rating</div><div class="text-sm font-extrabold text-purple-800 tabular-nums mt-0.5">${avgAct} / 5.00 ★</div></div><div class="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2"><div class="text-[10px] font-bold text-emerald-700 uppercase">Completed Steps</div><div class="text-sm font-extrabold text-emerald-900 tabular-nums mt-0.5">${doneCount} / ${acts.length} Done</div></div></div><div class="grid grid-cols-1 lg:grid-cols-6 gap-3 items-end"><div class="lg:col-span-4"><label class="block text-[11px] font-bold text-slate-600 mb-1">Overall Project Feedback</label><input ${dis} type="text" value="${escapeHtml(proj.overallFeedback||"")}" oninput="updateProjectMetaField('overallFeedback',this.value)" placeholder="Overall feedback..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm" /></div><button ${dis} type="button" onclick="submitProjectReviewSnapshot()" class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-extrabold text-xs sm:text-sm py-2.5 px-3 rounded-xl shadow transition">💾 Submit Review</button><button type="button" onclick="sendProjectRankingEmailDraft()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm py-2.5 px-3 rounded-xl shadow transition">📧 Send Feedback (Gmail)</button></div><div class="overflow-x-auto rounded-xl border border-slate-200 bg-white"><table class="w-full text-left border-collapse text-xs"><thead><tr class="bg-[#2e1065] text-white uppercase tracking-wider"><th class="py-2.5 px-3 min-w-[230px]">Activity (${escapeHtml(proj.processType)})</th><th class="py-2.5 px-2">Employee</th><th class="py-2.5 px-2">Status</th><th class="py-2.5 px-2">Start Date</th><th class="py-2.5 px-2">Rating</th><th class="py-2.5 px-3">Feedback</th></tr></thead><tbody class="divide-y divide-slate-200">${rowsHtml}</tbody></table></div><div class="pt-2 space-y-2.5"><h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Project Profile & Submitted Review Report (${history.length})</h4><div class="space-y-2.5">${historyHtml}</div></div></div>`;
     }
 
-    function updateLogTime(logId, field, dtVal) {
-      if (!isAdminEditor()) return;
-      const ts = dtVal ? new Date(dtVal).getTime() : 0;
-      if (!ts) return;
-      const l = state.logs.find(x => x.id === logId);
-      if (!l) return;
-      if (field === "startTs") l.startTs = ts;
-      if (field === "endTs") {
-        l.endTs = ts;
-        if (l.startTs && ts > l.startTs) {
-          const a = Math.max(1000, ts - l.startTs - Number(l.totalPausedMs || 0));
-          l.accumulatedActiveMs = a;
-          l.totalTime = formatDuration(a);
-          l.ahtMins = Number((a / 60000).toFixed(2));
-        }
-      }
-      saveLocal();
-      renderLogsTable();
+    function sendTimesheetEmailDraft() {
+      const now = Date.now(), mon = getMondayIsoOfWeek(now, state.tsWeekOffset), days = getWeekDays(mon);
+      const empFilter = document.getElementById("tsEmployee")?.value || "ALL";
+      const weekRange = `${formatIsoToShortDate(mon)} - ${formatIsoToShortDate(days[6].iso)}`;
+      const nowIso = getZoneDateKey(now, "Asia/Kolkata");
+      const wLogs = state.logs.filter(l => (empFilter === "ALL" || l.employee === empFilter) && days.some(d => isLogMatchingIsoDate(l, d.iso)));
+      const members = empFilter === "ALL" ? state.team : state.team.filter(m => m.name === empFilter);
+      const lines = ["ER Roofing Specialist — Weekly Timesheet Report", `Week: ${weekRange}`, `Submitted By: ${state.currentUser || "Team Member"}`, "----------------------------------------", ""];
+      members.forEach(m => {
+        const dm = new Array(7).fill(0); let tot = 0; const ahts = [];
+        wLogs.forEach(l => { if (l.employee !== m.name) return; const a = getActiveElapsedMs(l, now); let hit = false; days.forEach((d, i) => { if (isLogMatchingIsoDate(l, d.iso) && !hit) { dm[i] += a; hit = true; } }); if (hit) { tot += a; if (l.status === "Completed" && !Number.isNaN(Number(l.ahtMins))) ahts.push(Number(l.ahtMins)); } });
+        let p = 0, ab = 0;
+        const daySummary = days.map((d, i) => { const c = getEffectiveDayCode(m.name, d.iso, dm[i], nowIso); if (c === "P") p++; else if (["A","PL","CL","SL","HO"].includes(c)) ab++; return `${d.label}: ${c} (${formatShortHours(dm[i])})`; }).join(" | ");
+        const avgAht = ahts.length ? (ahts.reduce((x,y)=>x+y,0)/ahts.length).toFixed(2) + "m" : "-";
+        lines.push(`${m.name} (${m.location})`, `Present: ${p}d | Absent/Leave: ${ab}d | Working Hrs: ${formatDuration(tot)} | Avg AHT: ${avgAht}`, daySummary, "");
+      });
+      lines.push(`Weekly Total Hours: ${document.getElementById("tsWeekTotalHours")?.textContent || "00:00:00"}`, `Job Work Hours: ${document.getElementById("tsWeekWorkHours")?.textContent || "00:00:00"}`, `Meeting / Break: ${document.getElementById("tsWeekNonWorkHours")?.textContent || "00:00:00"}`, `Weekly Avg AHT: ${document.getElementById("tsWeekAvgAht")?.textContent || "0.00m"}`);
+      openGmailCompose({ to: "erroofingatlanta@gmail.com,akshaymane226@gmail.com", subject: `Timesheet Report | ${weekRange} | ${empFilter === "ALL" ? "Full Team" : empFilter}`, body: lines.join("\n") });
     }
 
+    function updateLogTime(logId,field,dtVal) { if (!isAdminEditor()) return; const ts = dtVal ? new Date(dtVal).getTime() : 0; if (!ts) return; const l = state.logs.find(x=>x.id===logId); if (!l) return; if (field==="startTs") l.startTs=ts; if (field==="endTs") { l.endTs=ts; if (l.startTs&&ts>l.startTs) { const a=Math.max(1000,ts-l.startTs-Number(l.totalPausedMs||0)); l.accumulatedActiveMs=a; l.totalTime=formatDuration(a); l.ahtMins=Number((a/60000).toFixed(2)); } } saveLocal(); renderLogsTable(); }
     function schedulePush() { clearTimeout(pushDebounceTimer); pushDebounceTimer = setTimeout(() => { pushToCloud(); }, 1800); }
-    function saveLocal() {
-      localStorage.setItem("er_team", JSON.stringify(state.team));
-      localStorage.setItem("er_current_user", state.currentUser);
-      localStorage.setItem("er_logs", JSON.stringify(state.logs));
-      localStorage.setItem("er_chat", JSON.stringify(state.messages));
-      localStorage.setItem("er_deleted_msg_ids", JSON.stringify(state.deletedMessageIds));
-      localStorage.setItem("er_presence", JSON.stringify(state.presence));
-      localStorage.setItem("er_attendance_overrides", JSON.stringify(state.attendanceOverrides));
-      localStorage.setItem("er_submitted_weeks", JSON.stringify(state.submittedWeeks));
-      localStorage.setItem("er_project_ratings", JSON.stringify(state.projectRatings));
-      localStorage.setItem("er_selected_project_id", state.selectedProjectId);
-      schedulePush();
-    }
-    async function pushToCloud() {
-      if (!state.firebaseUrl) return;
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 5000);
-      try {
-        await fetch(state.firebaseUrl.replace(/\/$/, "") + "/trackerState.json", {
-          method: "PUT", headers: { "Content-Type": "application/json" }, signal: ctrl.signal,
-          body: JSON.stringify({
-            team: state.team, logs: state.logs, messages: state.messages, deletedMessageIds: state.deletedMessageIds,
-            presence: state.presence, attendanceOverrides: state.attendanceOverrides, submittedWeeks: state.submittedWeeks,
-            projectRatings: state.projectRatings, callRoom: state.callRoom, updatedAt: Date.now()
-          })
-        });
-        lastSyncedAtTs = Date.now();
-        updateSyncBadge(true);
-      } catch (e) { updateSyncBadge(false); } finally { clearTimeout(t); }
-    }
-    async function pullFromCloud() {
-      if (!state.firebaseUrl) return;
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 5000);
-      try {
-        const res = await fetch(state.firebaseUrl.replace(/\/$/, "") + "/trackerState.json", { signal: ctrl.signal });
-        const data = await res.json();
-        if (data) {
-          const prevMsgs = [...state.messages];
-          if (Array.isArray(data.team)) state.team = mergeDefaultTeam(data.team);
-          if (Array.isArray(data.logs)) state.logs = data.logs;
-          if (Array.isArray(data.deletedMessageIds)) state.deletedMessageIds = Array.from(new Set([...state.deletedMessageIds, ...data.deletedMessageIds])).slice(-500);
-          if (Array.isArray(data.messages)) state.messages = data.messages.filter(m => !state.deletedMessageIds.includes(m.id)).map(m => ({ ...m, seenBy: Array.isArray(m.seenBy) ? m.seenBy : [m.sender] }));
-          if (Array.isArray(data.submittedWeeks)) state.submittedWeeks = Array.from(new Set([...state.submittedWeeks, ...data.submittedWeeks]));
-          if (Array.isArray(data.projectRatings) && data.projectRatings.length) state.projectRatings = data.projectRatings;
-          if (data.presence && typeof data.presence === "object") state.presence = { ...data.presence, ...(state.currentUser && state.presence[state.currentUser] ? { [state.currentUser]: state.presence[state.currentUser] } : {}) };
-          if (data.callRoom) { state.callRoom = data.callRoom; handleIncomingCallSignal(data.callRoom); }
-          checkIncomingMessageAlerts(prevMsgs, state.messages);
-          if (state.activeTab === "chat" && !document.hidden && markCurrentChannelAsSeen()) saveLocal();
-          lastSyncedAtTs = Date.now();
-          if (isUserEditingNow()) pendingCloudRender = true;
-          else { pendingCloudRender = false; renderAll(); }
-        }
-        updateSyncBadge(true);
-      } catch (e) { updateSyncBadge(false); } finally { clearTimeout(t); }
-    }
+    function saveLocal() { localStorage.setItem("er_team", JSON.stringify(state.team)); localStorage.setItem("er_current_user", state.currentUser); localStorage.setItem("er_logs", JSON.stringify(state.logs)); localStorage.setItem("er_chat", JSON.stringify(state.messages)); localStorage.setItem("er_deleted_msg_ids", JSON.stringify(state.deletedMessageIds)); localStorage.setItem("er_presence", JSON.stringify(state.presence)); localStorage.setItem("er_attendance_overrides", JSON.stringify(state.attendanceOverrides)); localStorage.setItem("er_submitted_weeks", JSON.stringify(state.submittedWeeks)); localStorage.setItem("er_project_ratings", JSON.stringify(state.projectRatings)); localStorage.setItem("er_selected_project_id", state.selectedProjectId); schedulePush(); }
+    async function pushToCloud() { if (!state.firebaseUrl) return; const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 5000); try { await fetch(state.firebaseUrl.replace(/\/$/, "") + "/trackerState.json", { method: "PUT", headers: { "Content-Type": "application/json" }, signal: ctrl.signal, body: JSON.stringify({ team: state.team, logs: state.logs, messages: state.messages, deletedMessageIds: state.deletedMessageIds, presence: state.presence, attendanceOverrides: state.attendanceOverrides, submittedWeeks: state.submittedWeeks, projectRatings: state.projectRatings, callRoom: state.callRoom, updatedAt: Date.now() }) }); lastSyncedAtTs = Date.now(); updateSyncBadge(true); } catch (e) { updateSyncBadge(false); } finally { clearTimeout(t); } }
+    async function pullFromCloud() { if (!state.firebaseUrl) return; const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 5000); try { const res = await fetch(state.firebaseUrl.replace(/\/$/, "") + "/trackerState.json", { signal: ctrl.signal }); const data = await res.json(); if (data) { const prevMsgs = [...state.messages]; if (Array.isArray(data.team)) state.team = mergeDefaultTeam(data.team); if (Array.isArray(data.logs)) state.logs = data.logs; if (Array.isArray(data.deletedMessageIds)) state.deletedMessageIds = Array.from(new Set([...state.deletedMessageIds, ...data.deletedMessageIds])).slice(-500); if (Array.isArray(data.messages)) state.messages = data.messages.filter(m => !state.deletedMessageIds.includes(m.id)).map(m => ({ ...m, seenBy: Array.isArray(m.seenBy) ? m.seenBy : [m.sender] })); if (Array.isArray(data.submittedWeeks)) state.submittedWeeks = Array.from(new Set([...state.submittedWeeks, ...data.submittedWeeks])); if (Array.isArray(data.projectRatings) && data.projectRatings.length) state.projectRatings = data.projectRatings; if (data.presence && typeof data.presence === "object") state.presence = { ...data.presence, ...(state.currentUser && state.presence[state.currentUser] ? { [state.currentUser]: state.presence[state.currentUser] } : {}) }; if (data.callRoom) { state.callRoom = data.callRoom; handleIncomingCallSignal(data.callRoom); } checkIncomingMessageAlerts(prevMsgs, state.messages); if (state.activeTab === "chat" && !document.hidden && markCurrentChannelAsSeen()) saveLocal(); lastSyncedAtTs = Date.now(); if (isUserEditingNow()) pendingCloudRender = true; else { pendingCloudRender = false; renderAll(); } } updateSyncBadge(true); } catch (e) { updateSyncBadge(false); } finally { clearTimeout(t); } }
 
     function ensureAudioContext() { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; if (!audioCtx) audioCtx = new C(); if (audioCtx.state === "suspended") audioCtx.resume().catch(()=>{}); return audioCtx; }
     function playLoudShortAlert() { if (!state.soundEnabled) return; try { const ctx = ensureAudioContext(); if (!ctx) return; const now = ctx.currentTime; [{f:987.77,s:0,d:0.13},{f:1318.51,s:0.15,d:0.18}].forEach(n=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type="triangle";o.frequency.setValueAtTime(n.f,now+n.s);g.gain.setValueAtTime(0.001,now+n.s);g.gain.exponentialRampToValueAtTime(0.75,now+n.s+0.015);g.gain.exponentialRampToValueAtTime(0.001,now+n.s+n.d);o.connect(g);g.connect(ctx.destination);o.start(now+n.s);o.stop(now+n.s+n.d+0.02);}); } catch(e){} }
@@ -957,7 +957,7 @@
 
     function shiftTimesheetWeek(d){state.tsWeekOffset=d===0?0:state.tsWeekOffset+d;renderTimesheet();}
     function getCurrentTimesheetKey(){return `${getMondayIsoOfWeek(Date.now(),state.tsWeekOffset)}__${document.getElementById("tsEmployee")?.value||"ALL"}`;}
-    function toggleTimesheetSubmitted(){const k=getCurrentTimesheetKey();state.submittedWeeks=state.submittedWeeks.includes(k)?state.submittedWeeks.filter(x=>x!==k):[...state.submittedWeeks,k];saveLocal();renderTimesheet();}
+    function toggleTimesheetSubmitted(){const k=getCurrentTimesheetKey();const isSub=state.submittedWeeks.includes(k);if(isSub){state.submittedWeeks=state.submittedWeeks.filter(x=>x!==k);saveLocal();renderTimesheet();}else{state.submittedWeeks=[...state.submittedWeeks,k];saveLocal();renderTimesheet();sendTimesheetEmailDraft();}}
     function setAttendanceCode(m,iso,code){state.attendanceOverrides[`${m}__${iso}`]=code;saveLocal();renderTimesheet();}
     function getEffectiveDayCode(m,iso,ms,nowIso){return state.attendanceOverrides[`${m}__${iso}`]||(ms>0?"P":(iso>nowIso?"-":"A"));}
     function codeBadgeClass(c){return c==="P"?"bg-emerald-100 text-emerald-800 border-emerald-300":c==="A"?"bg-rose-100 text-rose-800 border-rose-300":c==="PL"?"bg-indigo-100 text-indigo-800 border-indigo-300":c==="CL"?"bg-sky-100 text-sky-800 border-sky-300":c==="SL"?"bg-amber-100 text-amber-800 border-amber-300":c==="HO"?"bg-purple-100 text-purple-800 border-purple-300":"bg-slate-50 text-slate-400 border-slate-200";}
