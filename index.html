@@ -11,26 +11,27 @@
       --er-navy: #0f2942;
       --er-navy-dark: #091a2b;
       --er-blue: #0284c7;
+      --er-logo-blue: #1d6fa5;
       --er-crimson: #dc2626;
-      --er-canvas: #dfe7f0;
+      --er-canvas: #d6e4f2;
     }
     body {
       font-family: 'Inter', sans-serif;
       background-color: var(--er-canvas);
       background-image:
-        linear-gradient(180deg, rgba(15, 41, 66, 0.10) 0%, rgba(223, 231, 240, 0.45) 260px, rgba(203, 214, 227, 0.90) 100%),
-        radial-gradient(rgba(15, 41, 66, 0.08) 1px, transparent 1px);
+        linear-gradient(180deg, #0f2942 0px, #163b5e 140px, #cfe0f0 140px, #dce8f4 55%, #c7d9eb 100%),
+        radial-gradient(rgba(15, 41, 66, 0.09) 1px, transparent 1px);
       background-size: 100% 100%, 24px 24px;
     }
     main {
-      background: rgba(244, 247, 251, 0.86);
-      border-left: 1px solid rgba(15, 41, 66, 0.10);
-      border-right: 1px solid rgba(15, 41, 66, 0.10);
-      box-shadow: 0 0 48px rgba(15, 41, 66, 0.07);
+      background: linear-gradient(180deg, rgba(235, 243, 250, 0.94) 0%, rgba(224, 236, 247, 0.92) 100%);
+      border-left: 1px solid rgba(2, 132, 199, 0.22);
+      border-right: 1px solid rgba(2, 132, 199, 0.22);
+      box-shadow: 0 0 56px rgba(15, 41, 66, 0.12);
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: #6495b8; border-radius: 9999px; }
     .bg-mode-normal { filter: none; }
     .bg-mode-blur { filter: blur(3px) contrast(1.04); transform: scale(1.03); }
     .bg-mode-slate { filter: contrast(1.16) brightness(0.92) saturate(0.85); }
@@ -63,11 +64,11 @@
   </div>
 
   <!-- Header -->
-  <header id="mainHeader" class="bg-[#0f2942] text-white shadow-lg sticky top-0 z-30 border-b border-sky-500/20">
+  <header id="mainHeader" class="bg-[#0f2942] text-white shadow-lg sticky top-0 z-30 border-b border-sky-400/30">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div id="brandBadge" class="h-11 min-w-[46px] px-1.5 rounded-xl bg-white flex items-center justify-center shadow ring-1 ring-sky-300/40 overflow-hidden">
-          <img id="brandLogoImg" src="./er-logo.png" alt="ER Roofing Specialist Logo" class="h-9 w-auto object-contain" onerror="this.style.display='none'; document.getElementById('brandLogoFallback').style.display='flex';" />
+        <div id="brandBadge" class="h-11 min-w-[46px] px-1.5 rounded-xl bg-white flex items-center justify-center shadow ring-2 ring-sky-400/40 overflow-hidden">
+          <img id="brandLogoImg" src="./er-logo.png" alt="ER Roofing Specialist Logo" class="h-9 w-auto object-contain" onerror="if(!this.dataset.rawTried){this.dataset.rawTried='1';this.src='https://raw.githubusercontent.com/akshaymane226-sys/er-roofing-tracker/main/er-logo.png';}else{this.style.display='none';document.getElementById('brandLogoFallback').style.display='flex';}" />
           <span id="brandLogoFallback" class="hidden w-full h-full items-center justify-center font-extrabold text-sm text-[#0f2942]">ER</span>
         </div>
         <div>
@@ -77,11 +78,11 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3 text-xs">
-        <div class="bg-white/10 border border-white/15 rounded-lg px-2.5 py-1.5">
+        <div class="bg-white/10 border border-sky-300/20 rounded-lg px-2.5 py-1.5">
           <div class="text-[10px] uppercase tracking-wider text-sky-200">Hyderabad (IST)</div>
           <div id="clockIST" class="font-bold tabular-nums text-white">--:--:--</div>
         </div>
-        <div class="bg-white/10 border border-white/15 rounded-lg px-2.5 py-1.5">
+        <div class="bg-white/10 border border-sky-300/20 rounded-lg px-2.5 py-1.5">
           <div class="text-[10px] uppercase tracking-wider text-amber-300">Atlanta, GA</div>
           <div id="clockATL" class="font-bold tabular-nums text-white">--:--:--</div>
         </div>
@@ -100,7 +101,7 @@
       </div>
     </div>
 
-    <div class="bg-[#091a2b] border-t border-white/10">
+    <div class="bg-[#091a2b] border-t border-sky-400/20">
       <div class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto">
         <button onclick="switchTab('live')" id="tab-live" class="tab-btn px-4 py-2.5 text-xs font-bold border-b-2 border-sky-400 text-white whitespace-nowrap">Live Tracker & Team View</button>
         <button onclick="switchTab('logs')" id="tab-logs" class="tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Activity Logs & Export (<span id="logCountBadge">0</span>)</button>
@@ -119,28 +120,28 @@
 
     <!-- TAB 1: LIVE TRACKER -->
     <section id="view-live" class="space-y-5">
-      <div class="bg-white rounded-2xl shadow-[0_1px_3px_rgba(15,41,66,0.08)] border border-slate-200/90 p-4 sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-200/80">
+      <div class="bg-white rounded-2xl shadow-[0_2px_10px_rgba(15,41,66,0.09)] border border-sky-900/15 p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-sky-900/10">
           <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700">Your Workstation</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#0284c7]">Your Workstation</span>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Active Task Timer</h2>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <button type="button" onclick="quickStartCategory('Team Meeting')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">+ Quick Meeting</button>
             <button type="button" onclick="quickStartCategory('Break')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">+ Quick Break</button>
             <span id="pauseStatusPill" class="hidden text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300">⏸ PAUSED</span>
-            <div id="activeTimerDisplay" class="text-2xl sm:text-3xl font-extrabold tabular-nums text-[#0f2942] bg-slate-100 px-4 py-1.5 rounded-xl border border-slate-300/80">00:00:00</div>
+            <div id="activeTimerDisplay" class="text-2xl sm:text-3xl font-extrabold tabular-nums text-[#0f2942] bg-[#eef5fb] px-4 py-1.5 rounded-xl border border-sky-300/70">00:00:00</div>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Active User</label>
-            <select id="userSelect" onchange="handleUserChange()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-600"></select>
+            <select id="userSelect" onchange="handleUserChange()" class="w-full rounded-xl border border-sky-900/20 bg-[#f4f8fc] px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-600"></select>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Task / Job Category</label>
-            <select id="taskSelect" onchange="handleTaskChange()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-600">
+            <select id="taskSelect" onchange="handleTaskChange()" class="w-full rounded-xl border border-sky-900/20 bg-[#f4f8fc] px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-600">
               <option value="Buildertrend Job Entry">Buildertrend Job Entry</option>
               <option value="CompanyCam Photo Upload">CompanyCam Photo Upload</option>
               <option value="CompanyCam Report">CompanyCam Report</option>
@@ -162,7 +163,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Job Ref / Description (Live Sync)</label>
-            <input id="descInput" type="text" oninput="handleLiveDescriptionInput()" onkeydown="handleDescKeydown(event)" placeholder="e.g., Job #1042 - Smith Roof" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-600" />
+            <input id="descInput" type="text" oninput="handleLiveDescriptionInput()" onkeydown="handleDescKeydown(event)" placeholder="e.g., Job #1042 - Smith Roof" class="w-full rounded-xl border border-sky-900/20 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-600" />
           </div>
           <div class="flex items-end gap-1.5 sm:gap-2">
             <button id="startBtn" onclick="startTask()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-extrabold text-xs sm:text-sm py-2.5 px-2.5 rounded-xl shadow transition">▶ START</button>
@@ -174,22 +175,22 @@
 
       <!-- KPIs -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-[0_1px_3px_rgba(15,41,66,0.06)]">
+        <div class="bg-white rounded-2xl p-4 border border-sky-900/15 shadow-[0_2px_8px_rgba(15,41,66,0.06)]">
           <div class="text-xs font-semibold text-slate-500">Today's Logs (IST/EST)</div>
           <div id="kpiTotal" class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">0</div>
           <div id="kpiAllTimeTotalSub" class="text-[11px] text-slate-400 mt-0.5 tabular-nums">All-time logs: 0</div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-[0_1px_3px_rgba(15,41,66,0.06)]">
+        <div class="bg-white rounded-2xl p-4 border border-sky-900/15 shadow-[0_2px_8px_rgba(15,41,66,0.06)]">
           <div class="text-xs font-semibold text-slate-500">Completed Today</div>
           <div id="kpiCompleted" class="text-2xl font-extrabold text-emerald-600 mt-1 tabular-nums">0</div>
           <div id="kpiAllTimeCompletedSub" class="text-[11px] text-slate-400 mt-0.5 tabular-nums">All-time completed: 0</div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-[0_1px_3px_rgba(15,41,66,0.06)]">
+        <div class="bg-white rounded-2xl p-4 border border-sky-900/15 shadow-[0_2px_8px_rgba(15,41,66,0.06)]">
           <div class="text-xs font-semibold text-slate-500">In Progress / Paused</div>
           <div id="kpiInProgress" class="text-2xl font-extrabold text-amber-600 mt-1 tabular-nums">0</div>
-          <div class="text-[11px] text-slate-400 mt-0.5">Active timers right now</div>
+          <div id="kpiAllTimeActiveSub" class="text-[11px] text-slate-400 mt-0.5">Active timers right now</div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-[0_1px_3px_rgba(15,41,66,0.06)]">
+        <div class="bg-white rounded-2xl p-4 border border-sky-900/15 shadow-[0_2px_8px_rgba(15,41,66,0.06)]">
           <div class="text-xs font-semibold text-slate-500">Overall AHT (All-Time)</div>
           <div id="kpiAht" class="text-2xl font-extrabold text-[#0284c7] mt-1 tabular-nums">0.00</div>
           <div class="text-[11px] text-slate-400 mt-0.5">Mins across all completed logs</div>
@@ -197,7 +198,7 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <div class="bg-white rounded-2xl p-4 border border-sky-200 shadow-[0_1px_3px_rgba(15,41,66,0.06)] flex items-center justify-between gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-sky-300/80 shadow-[0_2px_8px_rgba(15,41,66,0.06)] flex items-center justify-between gap-3">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-xs font-bold text-[#0f2942]">Today's Overall AHT (Mins)</span>
@@ -206,25 +207,25 @@
             <div id="kpiTodayAht" class="text-2xl font-extrabold text-[#0284c7] mt-1 tabular-nums">0.00</div>
             <div id="kpiTodayWindowSub" class="text-[11px] text-slate-400 mt-0.5">Today's completed tasks: 0</div>
           </div>
-          <div class="text-right text-[10px] text-slate-500 bg-slate-50 px-2.5 py-2 rounded-xl border border-slate-200/80 shrink-0">
+          <div class="text-right text-[10px] text-slate-500 bg-[#f0f6fc] px-2.5 py-2 rounded-xl border border-sky-200/80 shrink-0">
             <div class="font-bold text-slate-700">Daily Cycle</div>
             <div id="dailyCycleDates" class="tabular-nums mt-0.5">IST • EST</div>
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-[0_1px_3px_rgba(15,41,66,0.06)] flex items-center justify-between gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-sky-900/15 shadow-[0_2px_8px_rgba(15,41,66,0.06)] flex items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-xs font-bold text-emerald-800">Most Productive Job Today</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">All 17 Jobs</span>
+              <span class="text-xs font-bold text-[#0f2942]">Most Productive Job Today</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">All 17 Jobs</span>
             </div>
             <div id="kpiTopJobName" class="text-base font-extrabold text-slate-900 mt-1 truncate">No tasks logged today yet</div>
             <div id="kpiTopJobMeta" class="text-[11px] text-slate-500 mt-0.5 tabular-nums">Resets automatically at 24h IST & EST</div>
           </div>
-          <div id="kpiTopJobBadge" class="shrink-0 text-xs font-extrabold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 tabular-nums">0 jobs</div>
+          <div id="kpiTopJobBadge" class="shrink-0 text-xs font-extrabold px-3 py-1.5 rounded-xl bg-sky-50 text-[#0f2942] border border-sky-200 tabular-nums">0 jobs</div>
         </div>
 
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-[0_1px_3px_rgba(15,41,66,0.06)] flex flex-col justify-between">
+        <div class="bg-white rounded-2xl p-4 border border-sky-900/15 shadow-[0_2px_8px_rgba(15,41,66,0.06)] flex flex-col justify-between">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-800">Today's Time Breakdown</span>
             <span class="text-[10px] font-semibold text-slate-400">IST & EST Today</span>
@@ -247,17 +248,17 @@
       </div>
 
       <!-- Live Team Grid -->
-      <div class="bg-white rounded-2xl shadow-[0_1px_3px_rgba(15,41,66,0.08)] border border-slate-200/90 p-4 sm:p-5">
+      <div class="bg-white rounded-2xl shadow-[0_2px_10px_rgba(15,41,66,0.09)] border border-sky-900/15 p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700">Live Manager View (Janeth Ma'am)</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#0284c7]">Live Manager View (Janeth Ma'am)</span>
             <h3 class="text-base font-extrabold text-slate-900">Who's Working Right Now</h3>
           </div>
           <div class="flex items-center gap-2 sm:gap-3 text-[11px] font-semibold text-slate-500 flex-wrap">
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>Available</span>
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>Away</span>
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-400 inline-block"></span>Offline</span>
-            <button onclick="openEodModal()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-sky-50 text-[#0f2942] border border-sky-200 hover:bg-sky-100">📋 EOD Summary</button>
+            <button onclick="openEodModal()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#eef5fb] text-[#0f2942] border border-sky-200 hover:bg-sky-100">📋 EOD Summary</button>
             <button onclick="addNewMemberPrompt()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#0f2942] text-white hover:bg-[#163a5c]">+ Add Team Member</button>
           </div>
         </div>
@@ -267,7 +268,7 @@
 
     <!-- TAB 2: ACTIVITY LOGS -->
     <section id="view-logs" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl shadow-[0_1px_3px_rgba(15,41,66,0.08)] border border-slate-200/90 p-4 sm:p-5">
+      <div class="bg-white rounded-2xl shadow-[0_2px_10px_rgba(15,41,66,0.09)] border border-sky-900/15 p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h3 class="text-base font-extrabold text-slate-900">Detailed Time & Motion Logs</h3>
@@ -348,7 +349,7 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl shadow-[0_1px_3px_rgba(15,41,66,0.08)] border border-slate-200/90 overflow-hidden grid grid-cols-1 md:grid-cols-4 min-h-[520px]">
+      <div class="bg-white rounded-2xl shadow-[0_2px_10px_rgba(15,41,66,0.09)] border border-sky-900/15 overflow-hidden grid grid-cols-1 md:grid-cols-4 min-h-[520px]">
         <div class="bg-[#0f2942] text-white p-4 flex flex-col gap-4">
           <div class="bg-white/10 border border-white/15 rounded-xl p-2.5 space-y-2">
             <div class="text-[10px] font-extrabold uppercase tracking-wider text-sky-300">Group Call & Meeting</div>
@@ -420,11 +421,11 @@
 
     <!-- TAB 4: TIMESHEET -->
     <section id="view-timesheet" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl shadow-[0_1px_3px_rgba(15,41,66,0.08)] border border-slate-200/90 p-4 sm:p-5 space-y-4">
+      <div class="bg-white rounded-2xl shadow-[0_2px_10px_rgba(15,41,66,0.09)] border border-sky-900/15 p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700">MNC Timecard & Attendance</span>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#0284c7]">MNC Timecard & Attendance</span>
               <span id="tsStatusBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">● Draft / Open</span>
             </div>
             <h3 id="tsWeekRangeTitle" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">Timesheet</h3>
@@ -479,11 +480,11 @@
 
     <!-- TAB 5: PROJECT RANKING -->
     <section id="view-ratings" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl shadow-[0_1px_3px_rgba(15,41,66,0.08)] border border-slate-200/90 p-4 sm:p-5 space-y-4">
+      <div class="bg-white rounded-2xl shadow-[0_2px_10px_rgba(15,41,66,0.09)] border border-sky-900/15 p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700">Customer Project Profiles & Reports</span>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#0284c7]">Customer Project Profiles & Reports</span>
               <span id="ratingPermissionBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">View Mode</span>
             </div>
             <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">Project ranking</h3>
@@ -568,7 +569,7 @@
   <div id="profileModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div>
-        <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700">ER Roofing Specialist</span>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-[#0284c7]">ER Roofing Specialist</span>
         <h2 class="text-xl font-extrabold text-slate-900">Select Your Team Profile</h2>
       </div>
       <div id="profileCardsList" class="grid grid-cols-1 gap-2 max-h-[320px] overflow-y-auto"></div>
